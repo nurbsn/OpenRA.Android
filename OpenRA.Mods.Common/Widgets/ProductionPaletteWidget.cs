@@ -44,9 +44,30 @@ namespace OpenRA.Mods.Common.Widgets
 		const int QueueButtonWidth = 42;
 		const int QueueButtonHeight = 36;
 		const int QueueButtonSpacing = 4;
-		const int QueueButtonCount = 6;
-		const int TotalQueuePanelHeight = QueueButtonCount * QueueButtonHeight + (QueueButtonCount - 1) * QueueButtonSpacing;
 		const int QueuePanelMargin = 8;
+
+		enum QueueButtonType { ConfirmPlacement, AddFive, SubtractOne, PauseResume, CancelAll, SetRallyPoint, Close }
+
+		static readonly QueueButtonType[] StandardQueueButtons =
+		[
+			QueueButtonType.AddFive,
+			QueueButtonType.SubtractOne,
+			QueueButtonType.PauseResume,
+			QueueButtonType.CancelAll,
+			QueueButtonType.SetRallyPoint,
+			QueueButtonType.Close
+		];
+
+		static readonly QueueButtonType[] PlacementQueueButtons =
+		[
+			QueueButtonType.ConfirmPlacement,
+			QueueButtonType.AddFive,
+			QueueButtonType.SubtractOne,
+			QueueButtonType.PauseResume,
+			QueueButtonType.CancelAll,
+			QueueButtonType.SetRallyPoint,
+			QueueButtonType.Close
+		];
 
 		public enum ReadyTextStyleOptions { Solid, AlternatingColor, Blinking }
 		public readonly ReadyTextStyleOptions ReadyTextStyle = ReadyTextStyleOptions.AlternatingColor;
@@ -127,10 +148,20 @@ namespace OpenRA.Mods.Common.Widgets
 			}
 		}
 
-		enum QueueButtonType { AddFive, SubtractOne, PauseResume, CancelAll, SetRallyPoint, Close }
 		ProductionIcon selectedIcon;
+		PlaceBuildingOrderGenerator lastObservedPlacement;
 		QueueButtonType? pressedQueueButton;
 		SpriteFont boldFont;
+
+		PlaceBuildingOrderGenerator ActivePlacementGenerator =>
+			World.OrderGenerator is PlaceBuildingOrderGenerator pbog && CurrentQueue != null && pbog.ProductionQueue == CurrentQueue
+				? pbog
+				: null;
+
+		bool IsPlacingSelectedBuilding =>
+			ActivePlacementGenerator != null && selectedIcon != null && ActivePlacementGenerator.BuildingName == selectedIcon.Name;
+
+		QueueButtonType[] ActiveQueueButtons => IsPlacingSelectedBuilding ? PlacementQueueButtons : StandardQueueButtons;
 
 		public override bool EventBoundsContains(int2 location)
 		{
@@ -294,14 +325,35 @@ namespace OpenRA.Mods.Common.Widgets
 				RefreshIcons();
 			}
 
+			var activePlacement = ActivePlacementGenerator;
+			if (activePlacement != null)
+			{
+				lastObservedPlacement = activePlacement;
+				var placingIcon = icons.Values.FirstOrDefault(i => i.Name == activePlacement.BuildingName);
+				if (placingIcon != null)
+					selectedIcon = placingIcon;
+				else if (selectedIcon == null || selectedIcon.Name != activePlacement.BuildingName)
+					selectedIcon = new ProductionIcon { Name = activePlacement.BuildingName, ProductionQueue = CurrentQueue };
+			}
+			else if (lastObservedPlacement != null)
+			{
+				if (lastObservedPlacement.PlacementSucceeded
+					&& (CurrentQueue == null || CurrentQueue.AllQueued().Count(a => a.Item == lastObservedPlacement.BuildingName) <= 1))
+					selectedIcon = null;
+
+				lastObservedPlacement = null;
+			}
+
 			if (selectedIcon != null)
 			{
-				if (World.OrderGenerator is PlaceBuildingOrderGenerator || CurrentQueue == null)
+				if (CurrentQueue == null)
 					selectedIcon = null;
 				else
 				{
 					var currentSelected = icons.Values.FirstOrDefault(i => i.Name == selectedIcon.Name);
-					if (currentSelected == null && !CurrentQueue.AllItems().Any(a => a.Name == selectedIcon.Name))
+					if (currentSelected == null
+						&& !CurrentQueue.AllItems().Any(a => a.Name == selectedIcon.Name)
+						&& !CurrentQueue.AllQueued().Any(a => a.Item == selectedIcon.Name))
 						selectedIcon = null;
 					else if (currentSelected != null)
 						selectedIcon = currentSelected;
@@ -340,6 +392,8 @@ namespace OpenRA.Mods.Common.Widgets
 				anchorY = Math.Min(anchorY, prodBg.RenderBounds.Y);
 			}
 
+			var buttonCount = ActiveQueueButtons.Length;
+			var panelHeight = buttonCount * QueueButtonHeight + (buttonCount - 1) * QueueButtonSpacing;
 			var panelX = anchorX - QueueButtonWidth - QueuePanelMargin;
 			var panelY = anchorY + 4;
 
@@ -347,10 +401,10 @@ namespace OpenRA.Mods.Common.Widgets
 				panelX = 0;
 
 			var screenHeight = Game.Renderer.Resolution.Height;
-			if (panelY + TotalQueuePanelHeight > screenHeight - 4)
-				panelY = Math.Max(0, screenHeight - TotalQueuePanelHeight - 4);
+			if (panelY + panelHeight > screenHeight - 4)
+				panelY = Math.Max(0, screenHeight - panelHeight - 4);
 
-			return new Rectangle(panelX, panelY, QueueButtonWidth, TotalQueuePanelHeight);
+			return new Rectangle(panelX, panelY, QueueButtonWidth, panelHeight);
 		}
 
 		Rectangle GetQueueButtonRect(int index)
@@ -384,6 +438,25 @@ namespace OpenRA.Mods.Common.Widgets
 
 			switch (type)
 			{
+				case QueueButtonType.ConfirmPlacement:
+				{
+					var activePlacement = ActivePlacementGenerator;
+					if (activePlacement != null)
+					{
+						Game.Sound.PlayNotification(World.Map.Rules, World.LocalPlayer, "Sounds", ClickSound, null);
+						var remainingCount = queuedItems.Count;
+						if (activePlacement.TryConfirmPlacement() && remainingCount <= 1)
+						{
+							lastObservedPlacement = null;
+							selectedIcon = null;
+						}
+					}
+					else
+						Game.Sound.PlayNotification(World.Map.Rules, World.LocalPlayer, "Sounds", ClickDisabledSound, null);
+
+					break;
+				}
+
 				case QueueButtonType.AddFive:
 				{
 					var buildable = CurrentQueue.BuildableItems().FirstOrDefault(a => a.Name == selectedIcon.Name);
@@ -425,6 +498,12 @@ namespace OpenRA.Mods.Common.Widgets
 						Game.Sound.PlayNotification(World.Map.Rules, World.LocalPlayer, "Speech", CurrentQueue.Info.CancelledAudio, World.LocalPlayer.Faction.InternalName);
 						TextNotificationsManager.AddTransientLine(World.LocalPlayer, CurrentQueue.Info.CancelledTextNotification);
 						World.IssueOrder(Order.CancelProduction(CurrentQueue.Actor, selectedIcon.Name, 1));
+
+						if (IsPlacingSelectedBuilding && queuedItems.Count <= 1)
+						{
+							lastObservedPlacement = null;
+							World.CancelInputMode();
+						}
 					}
 					else
 						Game.Sound.PlayNotification(World.Map.Rules, World.LocalPlayer, "Sounds", ClickDisabledSound, null);
@@ -434,7 +513,7 @@ namespace OpenRA.Mods.Common.Widgets
 
 				case QueueButtonType.PauseResume:
 				{
-					if (firstItem != null && !CurrentQueue.Info.DisallowPaused)
+					if (firstItem != null && !firstItem.Done && !CurrentQueue.Info.DisallowPaused)
 					{
 						if (firstItem.Paused)
 						{
@@ -465,6 +544,12 @@ namespace OpenRA.Mods.Common.Widgets
 						Game.Sound.PlayNotification(World.Map.Rules, World.LocalPlayer, "Speech", CurrentQueue.Info.CancelledAudio, World.LocalPlayer.Faction.InternalName);
 						TextNotificationsManager.AddTransientLine(World.LocalPlayer, CurrentQueue.Info.CancelledTextNotification);
 						World.IssueOrder(Order.CancelProduction(CurrentQueue.Actor, selectedIcon.Name, queuedItems.Count));
+
+						if (IsPlacingSelectedBuilding)
+						{
+							lastObservedPlacement = null;
+							World.CancelInputMode();
+						}
 					}
 					else
 						Game.Sound.PlayNotification(World.Map.Rules, World.LocalPlayer, "Sounds", ClickDisabledSound, null);
@@ -493,10 +578,14 @@ namespace OpenRA.Mods.Common.Widgets
 				case QueueButtonType.Close:
 				{
 					Game.Sound.PlayNotification(World.Map.Rules, World.LocalPlayer, "Sounds", ClickSound, null);
-					if (World.OrderGenerator is SetRallyPointOrderGenerator)
+					if (IsPlacingSelectedBuilding || World.OrderGenerator is SetRallyPointOrderGenerator)
+					{
+						lastObservedPlacement = null;
 						World.CancelInputMode();
+					}
+					else
+						selectedIcon = null;
 
-					selectedIcon = null;
 					break;
 				}
 			}
@@ -509,15 +598,16 @@ namespace OpenRA.Mods.Common.Widgets
 				var panelRect = GetQueuePanelRect();
 				if (panelRect.Contains(mi.Location))
 				{
+					var buttons = ActiveQueueButtons;
 					if (mi.Event == MouseInputEvent.Down)
 					{
-						for (var i = 0; i < QueueButtonCount; i++)
+						for (var i = 0; i < buttons.Length; i++)
 						{
 							var btnRect = GetQueueButtonRect(i);
 							if (btnRect.Contains(mi.Location))
 							{
-								pressedQueueButton = (QueueButtonType)i;
-								HandleQueueButtonClick((QueueButtonType)i);
+								pressedQueueButton = buttons[i];
+								HandleQueueButtonClick(buttons[i]);
 								break;
 							}
 						}
@@ -562,11 +652,13 @@ namespace OpenRA.Mods.Common.Widgets
 			if (mi.Event != MouseInputEvent.Down)
 				return true;
 
-			var item = icon.Queued.FirstOrDefault();
-			if (item != null && item.Done && World.Map.Rules.Actors[item.Item].HasTraitInfo<BuildingInfo>())
-				selectedIcon = null;
-			else
-				selectedIcon = icon;
+			if (ActivePlacementGenerator != null && ActivePlacementGenerator.BuildingName != icon.Name)
+			{
+				lastObservedPlacement = null;
+				World.CancelInputMode();
+			}
+
+			selectedIcon = icon;
 
 			return HandleEvent(icon, mi.Button, mi.Modifiers);
 		}
@@ -580,6 +672,8 @@ namespace OpenRA.Mods.Common.Widgets
 
 			if (item.Done && actor.HasTraitInfo<BuildingInfo>())
 			{
+				var icon = icons.Values.FirstOrDefault(i => i.Name == item.Item);
+				selectedIcon = icon ?? new ProductionIcon { Name = item.Item, ProductionQueue = CurrentQueue };
 				World.OrderGenerator = new PlaceBuildingOrderGenerator(CurrentQueue, item.Item, worldRenderer);
 				return true;
 			}
@@ -966,6 +1060,10 @@ namespace OpenRA.Mods.Common.Widgets
 				var hasRallyPoint = IsValidActor(rallyProducer) && rallyProducer.TraitOrDefault<RallyPoint>() != null;
 				var isRallyActive = World.OrderGenerator is SetRallyPointOrderGenerator;
 
+				var activePlacement = ActivePlacementGenerator;
+				var canConfirmPlacement = activePlacement != null && activePlacement.CanPlaceAtCurrentLocation();
+				var buttons = ActiveQueueButtons;
+
 				var font = boldFont ?? overlayFont;
 				var visualHeight = ChromeMetrics.Get<int>("ButtonDepth");
 				var textColorNormal = ChromeMetrics.Get<Color>("ButtonTextColor");
@@ -974,10 +1072,10 @@ namespace OpenRA.Mods.Common.Widgets
 				var textShadowColor = ChromeMetrics.Get<Color>("ButtonTextContrastColorDark");
 				var iconShadowColor = Color.FromArgb(180, textShadowColor);
 
-				for (var i = 0; i < QueueButtonCount; i++)
+				for (var i = 0; i < buttons.Length; i++)
 				{
 					var btnRect = GetQueueButtonRect(i);
-					var btnType = (QueueButtonType)i;
+					var btnType = buttons[i];
 					var isPressed = pressedQueueButton == btnType;
 
 					var disabled = false;
@@ -985,13 +1083,16 @@ namespace OpenRA.Mods.Common.Widgets
 
 					switch (btnType)
 					{
+						case QueueButtonType.ConfirmPlacement:
+							highlighted = canConfirmPlacement;
+							break;
 						case QueueButtonType.AddFive:
 							break;
 						case QueueButtonType.SubtractOne:
 							disabled = queuedItems.Count == 0;
 							break;
 						case QueueButtonType.PauseResume:
-							disabled = firstItem == null || CurrentQueue.Info.DisallowPaused;
+							disabled = firstItem == null || firstItem.Done || CurrentQueue.Info.DisallowPaused;
 							highlighted = isPaused;
 							break;
 						case QueueButtonType.CancelAll:
@@ -1005,13 +1106,30 @@ namespace OpenRA.Mods.Common.Widgets
 							break;
 					}
 
-					ButtonWidget.DrawBackground(buttonImage, btnRect, disabled, isPressed || highlighted, false, highlighted);
+					var depressed = isPressed || (highlighted && btnType != QueueButtonType.ConfirmPlacement);
+					ButtonWidget.DrawBackground(buttonImage, btnRect, disabled, depressed, false, highlighted);
 
-					var contentOffset = (isPressed || highlighted) ? new Vector2(visualHeight, visualHeight) : Vector2.Zero;
+					var contentOffset = depressed ? new Vector2(visualHeight, visualHeight) : Vector2.Zero;
 					var textColor = disabled ? textColorDisabled : (highlighted ? textColorHighlight : textColorNormal);
 
 					switch (btnType)
 					{
+						case QueueButtonType.ConfirmPlacement:
+						{
+							var cx = btnRect.X + btnRect.Width / 2f + contentOffset.X;
+							var cy = btnRect.Y + btnRect.Height / 2f + contentOffset.Y;
+							var checkColor = canConfirmPlacement
+								? Color.FromArgb(85, 240, 105)
+								: textColorDisabled;
+
+							// Shadow (1px offset)
+							DrawCheckmarkIcon(cx + 1, cy + 1, iconShadowColor);
+
+							// Foreground
+							DrawCheckmarkIcon(cx, cy, checkColor);
+							break;
+						}
+
 						case QueueButtonType.AddFive:
 						{
 							const string Text = "+5";
@@ -1107,6 +1225,17 @@ namespace OpenRA.Mods.Common.Widgets
 			}
 
 			return null;
+		}
+
+		static void DrawCheckmarkIcon(float cx, float cy, Color color)
+		{
+			var cr = Game.Renderer.RgbaColorRenderer;
+			var pStart = new Vector3(cx - 7f, cy + 0.5f, 0);
+			var pMid = new Vector3(cx - 2f, cy + 5.5f, 0);
+			var pMidOverlap = new Vector3(cx - 2.6f, cy + 4.9f, 0);
+			var pEnd = new Vector3(cx + 7.5f, cy - 5.5f, 0);
+			cr.DrawLine(pStart, pMid, 2.6f, color);
+			cr.DrawLine(pMidOverlap, pEnd, 2.6f, color);
 		}
 
 		static void DrawCircleWithSlash(float cx, float cy, float r, int segments, Color color)

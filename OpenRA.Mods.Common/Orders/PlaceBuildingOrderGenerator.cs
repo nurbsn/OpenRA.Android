@@ -92,6 +92,7 @@ namespace OpenRA.Mods.Common.Orders
 		readonly VariantWrapper[] variants;
 		readonly GameSettings gameSettings;
 		int variant;
+		int2 targetWorldPx;
 
 		public PlaceBuildingOrderGenerator(ProductionQueue queue, string name, WorldRenderer worldRenderer)
 		{
@@ -114,9 +115,18 @@ namespace OpenRA.Mods.Common.Orders
 					variants.Add(new VariantWrapper(worldRenderer, queue, world.Map.Rules.Actors[a]));
 
 			this.variants = variants.ToArray();
+			targetWorldPx = OperatingSystem.IsAndroid()
+				? int2.FromVector(viewport.CenterLocation)
+				: viewport.ViewToWorldPx(Viewport.LastMousePos);
 		}
 
+		public ProductionQueue ProductionQueue => Queue;
+		public string BuildingName => variants[0].ActorInfo.Name;
+		public bool PlacementSucceeded { get; private set; }
 		public MouseButton ActionButton => gameSettings.ResolveActionButton(MouseActionType.PlaceBuilding);
+
+		static bool IsPlacementOrder(Order o) =>
+			o != null && o.OrderString is "PlaceBuilding" or "LineBuild" or "PlacePlug";
 
 		static PlaceBuildingCellType MakeCellType(bool valid, bool lineBuild = false)
 		{
@@ -127,23 +137,100 @@ namespace OpenRA.Mods.Common.Orders
 			return cell;
 		}
 
+		public bool CanPlaceAtCurrentLocation()
+		{
+			if (world.Paused)
+				return false;
+
+			var owner = Queue.Actor.Owner;
+			var ai = variants[variant].ActorInfo;
+			var bi = variants[variant].BuildingInfo;
+			var topLeft = TopLeft;
+
+			var plugInfo = ai.TraitInfoOrDefault<PlugInfo>();
+			if (plugInfo != null)
+				return AcceptsPlug(topLeft, plugInfo);
+
+			return world.CanPlaceBuilding(topLeft, ai, bi, null)
+				&& bi.IsCloseEnoughToBase(world, owner, ai, topLeft);
+		}
+
+		public bool TryConfirmPlacement()
+		{
+			var syntheticInput = new MouseInput(
+				MouseInputEvent.Down,
+				ActionButton,
+				viewport.WorldToViewPx(targetWorldPx),
+				int2.Zero,
+				Game.GetModifierKeys(),
+				1);
+
+			var orders = InnerOrder(world, TopLeft, syntheticInput).ToArray();
+			orders.PlayVoiceForOrders();
+
+			var flashed = false;
+			foreach (var o in orders)
+			{
+				if (o == null)
+					continue;
+
+				if (!flashed && !o.SuppressVisualFeedback)
+				{
+					var visualTarget = o.VisualFeedbackTarget.Type != TargetType.Invalid ? o.VisualFeedbackTarget : o.Target;
+					foreach (var notifyOrderIssued in world.WorldActor.TraitsImplementing<INotifyOrderIssued>())
+						flashed = notifyOrderIssued.OrderIssued(world, o.OrderString, visualTarget);
+				}
+
+				world.IssueOrder(o);
+			}
+
+			if (!orders.Any(IsPlacementOrder))
+				return false;
+
+			PlacementSucceeded = true;
+			world.CancelInputMode();
+			return true;
+		}
+
 		public IEnumerable<Order> Order(World world, CPos cell, int2 worldPixel, MouseInput mi)
 		{
 			var actionButton = gameSettings.ResolveActionButton(MouseActionType.PlaceBuilding);
 			var cancelButton = gameSettings.ResolveCancelButton(MouseActionType.PlaceBuilding);
+
+			if (OperatingSystem.IsAndroid())
+			{
+				if (mi.Button == cancelButton && mi.Event == MouseInputEvent.Up)
+				{
+					world.CancelInputMode();
+					return [];
+				}
+
+				if (mi.Button == actionButton
+					&& mi.Event is MouseInputEvent.Down or MouseInputEvent.Move or MouseInputEvent.Up)
+					targetWorldPx = worldPixel;
+
+				return [];
+			}
+
+			if (mi.Event == MouseInputEvent.Move)
+				targetWorldPx = worldPixel;
+
 			if ((mi.Button == actionButton && mi.Event == MouseInputEvent.Down) || (mi.Button == cancelButton && mi.Event == MouseInputEvent.Up))
 			{
 				if (mi.Button == cancelButton)
 					world.CancelInputMode();
 
+				if (mi.Button == actionButton)
+					targetWorldPx = worldPixel;
+
 				var ret = InnerOrder(world, cell, mi).ToArray();
 
 				// If there was a successful placement order
-				if (ret.Any(o =>
-						o.OrderString == "PlaceBuilding"
-						|| o.OrderString == "LineBuild"
-						|| o.OrderString == "PlacePlug"))
+				if (ret.Any(IsPlacementOrder))
+				{
+					PlacementSucceeded = true;
 					world.CancelInputMode();
+				}
 
 				return ret;
 			}
@@ -155,11 +242,11 @@ namespace OpenRA.Mods.Common.Orders
 		{
 			get
 			{
-				var offsetPos = Viewport.LastMousePos;
+				var worldPos = targetWorldPx;
 				if (variants[variant].Preview != null)
-					offsetPos = viewport.WorldToViewPx(viewport.ViewToWorldPx(offsetPos) + variants[variant].Preview.TopLeftScreenOffset);
+					worldPos += variants[variant].Preview.TopLeftScreenOffset;
 
-				return viewport.ViewToWorld(offsetPos);
+				return viewport.ViewToWorld(viewport.WorldToViewPx(worldPos));
 			}
 		}
 

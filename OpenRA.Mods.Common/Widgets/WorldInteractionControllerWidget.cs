@@ -103,7 +103,7 @@ namespace OpenRA.Mods.Common.Widgets
 		void DrawTouchHoldIndicator()
 		{
 			var adapter = TouchInputAdapter.Instance;
-			if (!adapter.IsHolding)
+			if (!adapter.IsHolding || World.OrderGenerator is not UnitOrderGenerator)
 				return;
 
 			var pos = adapter.HoldPosition;

@@ -176,11 +176,11 @@ def upload_bundle(aab_path=None, track='internal', status='completed', update_li
         release_notes = [
             {
                 'language': 'pl-PL',
-                'text': 'Wersja 1.0.10 naprawia blokowanie ramki zaznaczania obszarowego przy szybkim dotyku/przesuwaniu mapy, eliminuje awarię po sprzedaży budynku z aktywną kolejką lub celem zbiórki (Rally Point) oraz problem zawieszonego procesu/dźwięku po wyjściu z gry. Panel sterowania kolejką budowy działa teraz poprawnie obok menu budowy we wszystkich modach w dopasowanej kolorystyce, a menu Ustawienia zostało ujednolicone pomiędzy wszystkimi modami.'
+                'text': 'Wersja 1.0.11 naprawia blokowanie się gry w trybie umieszczania budynku na ekranach dotykowych (np. gdy wybrany teren jest niedozwolony). Panel sterowania kolejką budowy pozostaje widoczny podczas stawiania budynku i zyskuje przycisk zatwierdzania (✓), który podświetla się na zielono na poprawnym terenie, oraz umożliwia w każdej chwili anulowanie umieszczania (X) lub anulowanie budowy (-1 / ⊘) ze zwrotem kosztów. Odblokowano też lewy przycisk X w trybach wskazywania.'
             },
             {
                 'language': 'en-US',
-                'text': 'Version 1.0.10 fixes sticky area selection box activation during quick touch panning, resolves a crash when selling buildings with active queues or rally point targeting, ensures clean process and audio shutdown on exit, positions the touch queue control panel beside the build palette with matching mod/faction themes across all mods, and unifies the Settings menu across all mods.'
+                'text': 'Version 1.0.11 fixes getting stuck in building placement mode on touchscreens (e.g. when terrain is invalid). The build queue control panel now stays visible during building placement with a dedicated Confirm button (✓) that lights up green on valid terrain, while allowing you to cancel placement (X) or cancel/refund construction (-1 / ⊘) at any time. The left-bar X button also remains enabled during placement and targeting modes.'
             }
         ]
 

@@ -230,7 +230,7 @@ namespace OpenRA.Mods.Common.Widgets
 			var deselectButton = widget.GetOrNull<ButtonWidget>("DESELECT");
 			if (deselectButton != null)
 			{
-				deselectButton.IsDisabled = () => world.Selection.Actors.Count == 0;
+				deselectButton.IsDisabled = () => world.Selection.Actors.Count == 0 && world.OrderGenerator is UnitOrderGenerator;
 				deselectButton.OnClick = () =>
 				{
 					world.CancelInputMode();

@@ -1,37 +1,28 @@
 # Status Projektu: nOpenRA (Port Android)
-Data aktualizacji: 2026-11-13
+Data aktualizacji: 2026-12-17
 
-## 1. Wydanie v1.0.10 (Release 11) – Stabilność dotyku/wyjścia, panel kolejki i ujednolicone Ustawienia
+## 1. Wydanie v1.0.11 (Release 12) – Zatwierdzanie i anulowanie umieszczania budynku na ekranie dotykowym
 
-Przygotowano wersję **v1.0.10** (versionCode: **11**):
+Przygotowano wersję **v1.0.11** (versionCode: **12**):
 
-- **Naprawa zaznaczania obszarowego i gestów dotykowych (`TouchInputAdapter`, `WorldInteractionControllerWidget`, `Sdl2Input`)**:
-  - Wyeliminowano blokowanie i natychmiastowe aktywowanie prostokątnej ramki zaznaczania przy szybkim przesuwaniu kamery palcem (panningu).
-  - Poprawiono wykrywanie granic widgetów (`ProductionPaletteWidget.EventBoundsContains`, ignorowanie wyłączonych kontrolek), czyszczenie stanu gestów przy utracie fokusu/minimalizacji i starcie rozgrywki oraz dodano testy `TouchInputAdapterTest.cs`.
-- **Naprawa awarii przy sprzedaży budynku i czystego wyjścia (`ProductionPaletteWidget`, `SetRallyPointOrderGenerator`, `Game`, `AndroidGameBridge`)**:
-  - Usunięto wyjątek `InvalidOperationException` po sprzedaży lub zniszczeniu budynku produkcyjnego przy otwartym panelu kolejki albo aktywnym trybie Rally Point.
-  - Przeniesiono sprzątanie zasobów gry, dźwięku, kontekstu graficznego i lokalnego serwera do bloku `finally` w `Game.Run()` oraz `AndroidGameBridge`, eliminując wiszące procesy/audio w tle po wyjściu.
-- **Panel kolejki budowy (`+5`, `-1`, `⏸`, `⊘`, `⚑`, `✕`) we wszystkich modach**:
-  - Naprawiono zakotwiczenie panelu w `cnc` tuż przy `PRODUCTION_BACKGROUND` (zamiast lewego górnego rogu `0, 0`).
-  - Dopasowano kolorystykę tła i przycisków panelu do aktywnego moda/frakcji (`panel-black-*` / `dialog4`, `sidebar-button-*` / `button-*`, `ChromeMetrics`).
-- **Ujednolicenie menu Ustawień we wszystkich modach**:
-  - `mods/cnc/mod.yaml` korzysta ze wspólnych plików `common|chrome/settings*.yaml` z zachowaniem natywnego stylu C&C (`dialog`, `dialog2`, `dialog3` w `mods/cnc/chrome.yaml` i uzupełnione klucze w `mods/cnc/fluent/chrome.ftl`).
-  - Dodano `common|chrome/settings-language.yaml` do `mods/polanie/mod.yaml`.
+- **Dwuetapowe wyznaczanie i zatwierdzanie miejsca budowy (`PlaceBuildingOrderGenerator`)**:
+  - Na Androidzie wybrana pozycja podglądu budynku pamiętana jest we współrzędnych świata (domyślnie środek ekranu) i nie przesuwa się przy kliknięciu przycisków UI.
+  - Dotknięcie lub przeciągnięcie po mapie ustawia podgląd bez natychmiastowego zamykania trybu na błędnym terenie, a `TryConfirmPlacement()` stawia budynek po zatwierdzeniu.
+- **Stały panel sterowania kolejką budowy z przyciskiem `✓` (`ProductionPaletteWidget`)**:
+  - Panel kolejki budowy nie znika po wejściu w tryb umieszczania budynku (`READY`) i wyświetla na górze przycisk zatwierdzenia miejsca budowy (`✓`, podświetlany na zielono na poprawnym terenie).
+  - Przycisk `X` na dole panelu anuluje tryb umieszczania budynku, a `-1` i `⊘` pozwalają w każdej chwili anulować budowę gotowego budynku ze zwrotem kosztów.
+  - Zablokowano pauzę (`||`) dla budynków już ukończonych.
+- **Odblokowanie lewego przycisku `X` i dopracowanie analizatorów (`CommandBarLogic`, `WorldInteractionControllerWidget`, `ExceptionHandler`)**:
+  - Przycisk `X` (`DESELECT`) na lewym pasku pozostaje aktywny poza `UnitOrderGenerator`, umożliwiając anulowanie trybów stawiania/celowania.
+  - Ukryto pierścień zaznaczania obszarowego poza `UnitOrderGenerator` i poprawiono `CA1830` w `ExceptionHandler`.
 - **Weryfikacja**:
-  - `dotnet test OpenRA.Test\OpenRA.Test.csproj` (512 zaliczonych, 2 pominięte, 0 błędów).
-  - Emulator (`localhost:6520`, C&C GDI/Nod, Red Alert Allies) oraz fizyczny telefon (`99fmkrk7bukvmnqw`, `2400x1080`, Mali-G77 MC9).
+  - `dotnet build OpenRA.slnx -c Debug -warnaserror` oraz `.\make.cmd check`: 0 błędów i 0 ostrzeżeń.
+  - `.\make.cmd tests`: 512 zaliczonych, 0 niepowodzeń (2 pominięte).
+  - Test na fizycznym telefonie (`99fmkrk7bukvmnqw` / Xiaomi 11T).
 
 ---
 
-## 2. Publikacja GitHub (v1.0.10)
+## 2. Publikacja GitHub & Google Play
 
-- **Repozytorium / gałąź:** `https://github.com/nurbsn/OpenRA.Android.git` (`main`), tag `v1.0.10`.
-- **Oficjalne wydanie:** [GitHub Release v1.0.10](https://github.com/nurbsn/OpenRA.Android/releases/tag/v1.0.10)
-- **Załączony instalator:** [`OpenRA-Android-v1.0.10.apk`](https://github.com/nurbsn/OpenRA.Android/releases/download/v1.0.10/OpenRA-Android-v1.0.10.apk)
-
----
-
-## 3. Publikacja Google Play Console
-
-- Zaktualizowano notatki o wydaniu (PL/EN) w `upload-to-googleplay.py` dla `versionCode = 11` (`1.0.10`).
-- Aby wygenerować `.aab` i wysłać aktualizację do Google Play Console, uruchom `.\build-android-release.ps1` z hasłem do `nopenra-upload.keystore`.
+- **Repozytorium / gałąź:** `https://github.com/nurbsn/OpenRA.Android.git` (`main`), tag `v1.0.11`.
+- **Google Play Console:** `versionCode = 12` (`1.0.11`), ścieżki `internal` i `production`.

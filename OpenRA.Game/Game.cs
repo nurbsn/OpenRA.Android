@@ -35,7 +35,7 @@ namespace OpenRA
 		const string SavedScreenshot = "notification-saved-screenshot";
 
 		public const int TimestepJankThreshold = 250; // Don't catch up for delays larger than 250ms
-		public const string AndroidVersion = "1.0.10";
+		public const string AndroidVersion = "1.0.11";
 
 		public static InstalledMods Mods { get; private set; }
 		public static ExternalMods ExternalMods { get; private set; }
