@@ -13,22 +13,22 @@ SCOPES = ['https://www.googleapis.com/auth/androidpublisher']
 STORE_LISTINGS = {
     'pl-PL': {
         'title': 'Red Tide RTS: Classic Warfare',
-        'shortDescription': 'Klasyczna strategia czasu rzeczywistego (RTS). Buduj bazę i walcz offline!',
+        'shortDescription': 'Klasyczna gra RTS i strategia wojenna! Buduj bazy, walcz offline, bez P2W.',
         'fullDescription': (
-            'Red Tide RTS: Classic Warfare to mobilna, otwartoźródłowa gra strategiczna czasu rzeczywistego (RTS), '
+            'Red Tide RTS to klasyczna, otwartoźródłowa gra strategiczna czasu rzeczywistego (RTS), '
             'zaprojektowana z myślą o ekranach dotykowych systemu Android.\n\n'
-            'Doświadcz prawdziwej, klasycznej rozgrywki RTS znanej ze złotego wieku gier strategicznych lat 90.: '
-            'zbieraj surowce, rozbudowuj bazę, odkrywaj technologie i dowodź potężnymi armiami na lądzie, w powietrzu i na wodzie – '
-            'całkowicie za darmo, w 100% bez mikropłatności i bez pay-to-win!\n\n'
-            'NAJWAŻNIEJSZE CECHY ROZGRYWKI (RTS):\n'
-            '• Prawdziwa strategia czasu rzeczywistego: brak sztucznych liczników energii, brak mikropłatności, czysta taktyka i refleks.\n'
-            '• Budowanie baz i zarządzanie zasobami: stawiaj elektrownie, koszary, rafinerie i fabryki, zabezpieczaj linie zaopatrzenia.\n'
-            '• Zróżnicowane siły zbrojne: czołgi, artyleria, żołnierze, śmigłowce, myśliwce oraz okręty podwodne i krążowniki.\n'
-            '• Pełna rozgrywka OFFLINE: graj w dowolnym miejscu bez dostępu do internetu w trybie Potyczki (Skirmish) przeciwko botom AI o różnym poziomie trudności.\n'
-            '• Intuicyjne sterowanie dotykowe: płynne przesuwanie kamery (swipe), przybliżanie dwoma palcami (pinch-to-zoom) oraz szybkie zaznaczanie ramką (hold-to-select).\n'
-            '• Pasek szybkiego dowodzenia: natychmiastowe zaznaczanie wszystkich jednostek (ALL), rozpraszanie, odznaczanie (X) oraz 5 niezależnych grup armii.\n'
-            '• Wbudowany Menedżer Modów: obsługa klasycznych modyfikacji gier strategicznych (m.in. Red Alert, Tiberian Dawn, Dune 2000) z możliwością instalowania dodatkowych map i modów społeczności.\n'
-            '• Pełna polska i angielska wersja językowa interfejsu.\n\n'
+            'Poczuj klimat najlepszych strategii wojennych lat 90.: zbieraj surowce, buduj bazy, rozwijaj technologie '
+            'i dowódź połączonymi siłami lądowymi, powietrznymi i morskimi. Całkowicie za darmo — bez reklam, '
+            'bez sztucznych timerów, bez boosterów i bez pay-to-win!\n\n'
+            'NAJWAŻNIEJSZE CECHY GRY RTS:\n'
+            '• Czysta strategia czasu rzeczywistego (RTS): brak limitów energii i mikropłatności — liczy się wyłącznie taktyka, ekonomia i szybkość dowodzenia.\n'
+            '• Budowanie baz i gospodarka: stawiaj elektrownie, koszary, rafinerie rudy, fabryki czołgów, radary i stocznie, zabezpieczając linie zaopatrzenia.\n'
+            '• Bitwy pancerne, powietrzne i morskie: dowódź czołgami, artylerią, piechotą rakietową, śmigłowcami, myśliwcami oraz okrętami podwodnymi i krążownikami.\n'
+            '• Potyczki OFFLINE z AI oraz Multiplayer: graj w dowolnym miejscu bez internetu w trybie Skirmish przeciwko botom AI lub dołączaj do serwerów wieloosobowych.\n'
+            '• Taktyczne sterowanie dotykowe: płynne przesuwanie kamery palcem, zoom taktyczny dwoma palcami (pinch-to-zoom) i zaznaczanie ramką po przytrzymaniu.\n'
+            '• Pasek dowodzenia i panel kolejki budowy: szybkie zaznaczanie wszystkich jednostek (ALL), rozpraszanie, anulowanie (X), 5 grup armii oraz wygodny panel kolejki z flagą zbiórki i zatwierdzaniem miejsca budowy (✓).\n'
+            '• Wbudowany Menedżer Modów i Map: obsługa klasycznych modyfikacji (m.in. Red Alert, Tiberian Dawn, Dune 2000) oraz pobieranie map społeczności.\n'
+            '• Wielojęzyczny interfejs: polski, angielski, niemiecki, hiszpański, francuski, portugalski, włoski i rosyjski.\n\n'
             'INFORMACJE PRAWNE I LICENCJA (GPLv3):\n'
             'Red Tide RTS jest niezależnym, tworzonym przez społeczność projektem opartym na otwartoźródłowym silniku OpenRA, '
             'rozpowszechnianym na warunkach licencji GNU General Public License v3.0 (GPLv3).\n'
@@ -41,21 +41,22 @@ STORE_LISTINGS = {
     },
     'en-US': {
         'title': 'Red Tide RTS: Classic Warfare',
-        'shortDescription': 'Classic Real-Time Strategy (RTS). Build bases and command armies offline!',
+        'shortDescription': 'Classic pure RTS strategy game! Build bases, command armies offline, no P2W.',
         'fullDescription': (
-            'Red Tide RTS: Classic Warfare is a touch-optimized mobile Real-Time Strategy (RTS) game '
+            'Red Tide RTS is a classic, touch-optimized real-time strategy (RTS) game '
             'powered by an open-source tactical engine.\n\n'
-            'Experience true classic 90s-era RTS gameplay: harvest resources, construct bases, research advanced tech trees, '
-            'and command massive armies across land, air, and sea. 100% free, open-source, with zero pay-to-win mechanics or timers!\n\n'
-            'KEY RTS FEATURES:\n'
-            '• Pure Real-Time Strategy: no energy timers, no pay-to-win, no microtransactions — purely skill, strategy, and tactics.\n'
-            '• Base Construction & Economy: build power plants, barracks, ore refineries, and war factories to sustain your warmachine.\n'
-            '• Diverse Combat Units: tanks, mobile artillery, rocket infantry, attack helicopters, jet fighters, submarines, and cruisers.\n'
-            '• Full OFFLINE Support: play anytime, anywhere without an internet connection in Skirmish mode against intelligent AI commanders.\n'
-            '• Touch-First Controls: smooth camera panning, responsive pinch-to-zoom, and hold-to-box-select with a visual hold ring.\n'
-            '• Quick Action Command Bar: instant select-all (ALL), scatter, cancel selection (X), and 5 army control groups with live unit counters.\n'
-            '• In-game Mod & Content Manager: switch between supported classic mods (including Red Alert, Tiberian Dawn, Dune 2000) and download community maps.\n'
-            '• Multilingual UI: full support for English and Polish.\n\n'
+            'Experience pure 90s-era retro RTS warfare: harvest resources, construct bases, unlock tech trees, '
+            'and command combined land, air, and naval armies. 100% free and open-source — no ads, no timers, '
+            'no boosters, and zero pay-to-win!\n\n'
+            'PURE RTS STRATEGY FEATURES:\n'
+            '• Classic Real-Time Strategy: no energy bars, no waiting timers, no microtransactions — pure skill, tactics, and battlefield control.\n'
+            '• Base Building & Economy: construct power plants, barracks, ore refineries, war factories, radar domes, and naval shipyards to power your war machine.\n'
+            '• Land, Air & Naval Warfare: command tanks, mobile artillery, rocket infantry, helicopters, jet fighters, submarines, and cruisers.\n'
+            '• Offline Skirmish & Online Multiplayer: battle intelligent AI commanders completely offline anywhere, or join community multiplayer matches.\n'
+            '• Touch-First Tactical Controls: smooth one-finger camera panning, pinch-to-zoom tactical view, hold-to-box-select with visual feedback, and direct unit micro-control.\n'
+            '• Quick Command Bar & Production Panel: instant select-all (ALL), scatter, deselect (X), 5 army control groups, and a dedicated touch queue panel with rally-point flag and building placement confirmation (✓).\n'
+            '• In-Game Mod & Map Manager: switch between classic strategy mods (Red Alert, Tiberian Dawn, Dune 2000) and download custom community maps.\n'
+            '• Multilingual Interface: supports English, Polish, German, Spanish, French, Portuguese, Italian, and Russian.\n\n'
             'OPEN SOURCE & LICENSE (GPLv3):\n'
             'Red Tide RTS is an independent community project powered by the open-source OpenRA engine, licensed under the GNU General Public License v3.0 (GPLv3).\n'
             'Source code: https://github.com/nurbsn/OpenRA.Android\n\n'
