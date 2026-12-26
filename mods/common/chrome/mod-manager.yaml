@@ -75,8 +75,14 @@ Background@MOD_MANAGER_PANEL:
 										Label@STATUS:
 											X: 410
 											Y: 14
-											Width: 160
+											Width: 130
 											Height: 20
+											Font: Bold
+										Button@DELETE_BUTTON:
+											X: PARENT_WIDTH - 260
+											Y: 8
+											Width: 100
+											Height: 32
 											Font: Bold
 										Button@SWITCH_BUTTON:
 											X: PARENT_WIDTH - 150
@@ -136,29 +142,53 @@ Background@MOD_MANAGER_PANEL:
 							Font: Regular
 						Label@PRESETS_LABEL:
 							X: 0
-							Y: 205
-							Width: PARENT_WIDTH
+							Y: 195
+							Width: PARENT_WIDTH - 150
 							Height: 20
 							Text: label-popular-mods
 							Font: Bold
-						Button@PRESET_CA:
+						Button@REPO_REFRESH_BUTTON:
+							X: PARENT_WIDTH - 140
+							Y: 190
+							Width: 140
+							Height: 28
+							Text: button-repo-refresh
+							Font: Bold
+						Label@REPO_STATUS_LABEL:
 							X: 0
-							Y: 235
-							Width: 270
-							Height: 35
-							Text: button-preset-ca
-						Button@PRESET_RV:
-							X: 285
-							Y: 235
-							Width: 270
-							Height: 35
-							Text: button-preset-rv
-						Button@PRESET_SP:
-							X: 570
-							Y: 235
-							Width: 270
-							Height: 35
-							Text: button-preset-sp
+							Y: 217
+							Width: PARENT_WIDTH
+							Height: 18
+							Font: Tiny
+						ScrollPanel@REPO_LIST:
+							X: 0
+							Y: 238
+							Width: PARENT_WIDTH
+							Height: PARENT_HEIGHT - 242
+							Children:
+								ScrollItem@REPO_ITEM_TEMPLATE:
+									Width: PARENT_WIDTH - 24
+									Height: 54
+									Visible: false
+									Children:
+										Label@REPO_TITLE:
+											X: 10
+											Y: 6
+											Width: PARENT_WIDTH - 190
+											Height: 20
+											Font: Bold
+										Label@REPO_DESC:
+											X: 10
+											Y: 28
+											Width: PARENT_WIDTH - 190
+											Height: 18
+											Font: Tiny
+										Button@REPO_INSTALL_BUTTON:
+											X: PARENT_WIDTH - 170
+											Y: 11
+											Width: 160
+											Height: 32
+											Font: Bold
 				Container@PANEL_STORAGE:
 					Width: PARENT_WIDTH
 					Height: PARENT_HEIGHT

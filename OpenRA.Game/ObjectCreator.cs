@@ -34,16 +34,21 @@ namespace OpenRA
 			ctorCache = new Cache<Type, ConstructorInfo>(GetCtor);
 
 			// Allow mods to load types from the core Game assembly, and any additional assemblies they specify.
-			// Assemblies must exist in the game binary directory next to the main game executable.
+			// Assemblies must exist in the game binary directory next to the main game executable,
+			// or in the mod's own directory for downloaded custom mods.
 			var assemblyList = new List<Assembly>() { typeof(Game).Assembly };
+			string modDir = null;
+			if (mods != null && mods.TryGetValue(manifest.Id, out var mod) && mod.Package != null)
+				modDir = mod.Package.Name;
+
 			foreach (var filename in manifest.Assemblies)
-				LoadAssembly(assemblyList, Path.Combine(Platform.BinDir, filename));
+				LoadAssembly(assemblyList, Path.Combine(Platform.BinDir, filename), modDir);
 
 			AppDomain.CurrentDomain.AssemblyResolve += ResolveAssembly;
 			assemblies = assemblyList.SelectMany(asm => asm.GetNamespaces().Select(ns => (asm, ns))).ToArray();
 		}
 
-		static void LoadAssembly(List<Assembly> assemblyList, string resolvedPath)
+		static void LoadAssembly(List<Assembly> assemblyList, string resolvedPath, string modDir)
 		{
 			if (OperatingSystem.IsAndroid())
 			{
@@ -68,8 +73,11 @@ namespace OpenRA
 				catch { }
 			}
 
-			if (!File.Exists(resolvedPath) && File.Exists(Path.Combine(Platform.EngineDir, Path.GetFileName(resolvedPath))))
-				resolvedPath = Path.Combine(Platform.EngineDir, Path.GetFileName(resolvedPath));
+			var fileName = Path.GetFileName(resolvedPath);
+			if (!File.Exists(resolvedPath) && File.Exists(Path.Combine(Platform.EngineDir, fileName)))
+				resolvedPath = Path.Combine(Platform.EngineDir, fileName);
+			else if (!File.Exists(resolvedPath) && !string.IsNullOrEmpty(modDir) && File.Exists(Path.Combine(modDir, fileName)))
+				resolvedPath = Path.Combine(modDir, fileName);
 
 			// .NET doesn't provide any way of querying the metadata of an assembly without either:
 			//   (a) loading duplicate data into the application domain, breaking the world.
@@ -81,8 +89,16 @@ namespace OpenRA
 
 			if (!ResolvedAssemblies.TryGetValue(hash, out var assembly))
 			{
-				var loader = new Support.AssemblyLoader(resolvedPath);
-				assembly = loader.LoadDefaultAssembly();
+				if (OperatingSystem.IsAndroid())
+				{
+					assembly = Assembly.LoadFrom(resolvedPath);
+				}
+				else
+				{
+					var loader = new Support.AssemblyLoader(resolvedPath);
+					assembly = loader.LoadDefaultAssembly();
+				}
+
 				ResolvedAssemblies.Add(hash, assembly);
 			}
 

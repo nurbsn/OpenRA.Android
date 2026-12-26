@@ -10,10 +10,13 @@
 #endregion
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Net.Http;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 using OpenRA.Support;
@@ -23,11 +26,16 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 {
 	public class ModManagerLogic : ChromeLogic
 	{
+		const string ModRepositoryUrl = "https://raw.githubusercontent.com/nurbsn/OpenRA.Android/main/mod-repository.json";
+
 		[FluentReference]
 		const string ModActive = "button-mod-active";
 
 		[FluentReference]
 		const string ModSwitch = "button-mod-switch";
+
+		[FluentReference]
+		const string ModDelete = "button-delete-mod";
 
 		[FluentReference]
 		const string ModActiveTag = "label-mod-active-tag";
@@ -56,6 +64,50 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		[FluentReference]
 		const string DownloadSuccess = "label-download-success";
 
+		[FluentReference]
+		const string RepoLoading = "label-repo-loading";
+
+		[FluentReference]
+		const string RepoLoaded = "label-repo-loaded";
+
+		[FluentReference]
+		const string RepoFallback = "label-repo-fallback";
+
+		[FluentReference]
+		const string RepoInstall = "button-repo-install";
+
+		[FluentReference]
+		const string RepoInstalled = "button-repo-installed";
+
+		static readonly JsonSerializerOptions RepoJsonOptions = new()
+		{
+			PropertyNameCaseInsensitive = true
+		};
+
+		sealed class ModRepoManifest
+		{
+			[JsonPropertyName("mods")]
+			public List<ModRepoEntry> Mods { get; set; }
+		}
+
+		sealed class ModRepoEntry
+		{
+			[JsonPropertyName("id")]
+			public string Id { get; set; }
+
+			[JsonPropertyName("name")]
+			public string Name { get; set; }
+
+			[JsonPropertyName("version")]
+			public string Version { get; set; }
+
+			[JsonPropertyName("description")]
+			public string Description { get; set; }
+
+			[JsonPropertyName("url")]
+			public string Url { get; set; }
+		}
+
 		readonly ModData modData;
 
 		// Tab controls
@@ -75,6 +127,14 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		// Download tab
 		readonly TextFieldWidget urlInput;
 		readonly ButtonWidget downloadButton;
+		readonly ScrollPanelWidget repoList;
+		readonly ScrollItemWidget repoItemTemplate;
+		readonly ButtonWidget repoRefreshButton;
+		List<ModRepoEntry> repoMods = CreateFallbackRepoMods();
+		string selectedRepoUrl;
+		string repoStatus = "";
+		bool isLoadingRepo;
+		bool repoLoadedOnce;
 		int downloadPercentage;
 		string downloadStatus = FluentProvider.GetMessage("label-ready-download");
 		bool isDownloading;
@@ -108,7 +168,12 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			tabStorage.IsHighlighted = () => activeTab == "storage";
 
 			tabMods.OnClick = () => activeTab = "mods";
-			tabDownload.OnClick = () => activeTab = "download";
+			tabDownload.OnClick = () =>
+			{
+				activeTab = "download";
+				if (!repoLoadedOnce && !isLoadingRepo)
+					FetchModRepository();
+			};
 			tabStorage.OnClick = () => activeTab = "storage";
 
 			// Mod list
@@ -147,18 +212,21 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			var statusLabel = widget.Get<LabelWidget>("STATUS_LABEL");
 			statusLabel.GetText = () => downloadStatus;
 
-			// Preset mod links
-			var presetCA = widget.GetOrNull<ButtonWidget>("PRESET_CA");
-			if (presetCA != null)
-				presetCA.OnClick = () => urlInput.Text = "https://github.com/MustaSpike/OpenRA-Combined-Arms/releases/latest/download/Combined-Arms.zip";
+			// Remote mod repository
+			repoList = widget.GetOrNull<ScrollPanelWidget>("REPO_LIST");
+			repoItemTemplate = repoList?.GetOrNull<ScrollItemWidget>("REPO_ITEM_TEMPLATE");
+			repoRefreshButton = widget.GetOrNull<ButtonWidget>("REPO_REFRESH_BUTTON");
+			if (repoRefreshButton != null)
+			{
+				repoRefreshButton.IsDisabled = () => isLoadingRepo;
+				repoRefreshButton.OnClick = FetchModRepository;
+			}
 
-			var presetRV = widget.GetOrNull<ButtonWidget>("PRESET_RV");
-			if (presetRV != null)
-				presetRV.OnClick = () => urlInput.Text = "https://github.com/RA2-In-OpenRA/Romanovs-Vengeance/releases/latest/download/rv.oramod";
+			var repoStatusLabel = widget.GetOrNull<LabelWidget>("REPO_STATUS_LABEL");
+			if (repoStatusLabel != null)
+				repoStatusLabel.GetText = () => repoStatus;
 
-			var presetSP = widget.GetOrNull<ButtonWidget>("PRESET_SP");
-			if (presetSP != null)
-				presetSP.OnClick = () => urlInput.Text = "https://github.com/Shattered-Paradise/Shattered-Paradise/releases/latest/download/sp.oramod";
+			BuildRepoList();
 
 			// Storage
 			pathInput = widget.Get<TextFieldWidget>("PATH_INPUT");
@@ -234,6 +302,17 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				case "cnc": return "Command & Conquer: Tiberian Dawn";
 				case "d2k": return "Dune 2000";
 				case "ts": return "Command & Conquer: Tiberian Sun";
+				case "polanie": return "Polanie (1996 / Słowianie RTS)";
+				case "sa": return "OpenSA (Swarm Assault)";
+				case "hv": return "OpenHV (Hard Vacuum)";
+				case "tdhd": return "Command & Conquer: Tiberian Dawn HD";
+				case "ss": return "Command & Conquer: Sole Survivor";
+				case "dr": return "OpenDR (Dark Reign)";
+				case "raclassic": return "Red Alert Classic";
+				case "sungrid": return "Sungrid Protocol";
+				case "ca": return "Combined Arms";
+				case "rv": return "Romanov's Vengeance";
+				case "sp": return "Shattered Paradise";
 				default:
 					var title = manifest.Metadata.Title;
 					if (string.IsNullOrEmpty(title) || title == "mod-title")
@@ -269,8 +348,9 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 							Game.SwitchMod(modId);
 					});
 
-				// Skip internal content installer helper packages, composite all, and unbundled/disabled mods (ts)
-				if (modId.EndsWith("-content", StringComparison.OrdinalIgnoreCase)
+				// Skip hidden helper packages, internal content installer packages, composite all, and unbundled/disabled mods (ts)
+				if (manifest.Metadata.Hidden
+					|| modId.EndsWith("-content", StringComparison.OrdinalIgnoreCase)
 					|| modId.Equals("all", StringComparison.OrdinalIgnoreCase)
 					|| modId.Equals("ts", StringComparison.OrdinalIgnoreCase))
 					continue;
@@ -302,6 +382,41 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				{
 					var targetMod = modId;
 					switchButton.OnClick = () => Game.SwitchMod(targetMod);
+				}
+
+				var deleteButton = item.GetOrNull<ButtonWidget>("DELETE_BUTTON");
+				if (deleteButton != null)
+				{
+					var customModsRoot = Game.GetCustomModsPath();
+					var modPath = manifest.Package?.Name;
+					var isInCustomMods = !string.IsNullOrEmpty(customModsRoot) &&
+						!string.IsNullOrEmpty(modPath) &&
+						Path.GetFullPath(modPath).StartsWith(Path.GetFullPath(customModsRoot), StringComparison.OrdinalIgnoreCase) &&
+						Directory.Exists(modPath);
+					var canDelete = !isActive && !modId.Equals("ra", StringComparison.OrdinalIgnoreCase) && isInCustomMods;
+
+					deleteButton.IsVisible = () => !isActive && !modId.Equals("ra", StringComparison.OrdinalIgnoreCase);
+					deleteButton.IsDisabled = () => !canDelete;
+					deleteButton.GetText = () => FluentProvider.GetMessage(ModDelete);
+					if (canDelete)
+					{
+						var deletePath = modPath;
+						deleteButton.OnClick = () =>
+						{
+							try
+							{
+								if (Directory.Exists(deletePath))
+									Directory.Delete(deletePath, true);
+								Game.RefreshInstalledMods();
+								BuildModList();
+								BuildRepoList();
+							}
+							catch (Exception ex)
+							{
+								downloadStatus = $"Error: {ex.Message}";
+							}
+						};
+					}
 				}
 
 				modList.AddChild(item);
@@ -445,6 +560,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 							{
 								Game.RefreshInstalledMods();
 								BuildModList();
+								BuildRepoList();
 							});
 						}
 					}
@@ -455,6 +571,210 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 					isDownloading = false;
 				}
 			});
+		}
+
+		static List<ModRepoEntry> CreateFallbackRepoMods() =>
+		[
+			new()
+			{
+				Id = "cnc",
+				Name = "Command & Conquer: Tiberian Dawn",
+				Version = "bleed-20261017",
+				Description = "Classic Tiberian Dawn RTS with mobile touch controls",
+				Url = "https://github.com/nurbsn/OpenRA.Android/releases/download/v1.0.12/cnc.oramod"
+			},
+			new()
+			{
+				Id = "d2k",
+				Name = "Dune 2000",
+				Version = "bleed-20261017",
+				Description = "Dune 2000 battle for Arrakis with vertical mobile controls",
+				Url = "https://github.com/nurbsn/OpenRA.Android/releases/download/v1.0.12/d2k.oramod"
+			},
+			new()
+			{
+				Id = "polanie",
+				Name = "Polanie (1996 / Słowianie RTS)",
+				Version = "bleed-20261017",
+				Description = "Classic Polish Slavic RTS recreated on the OpenRA engine",
+				Url = "https://github.com/nurbsn/OpenRA.Android/releases/download/v1.0.12/polanie.oramod"
+			},
+			new()
+			{
+				Id = "sa",
+				Name = "OpenSA (Swarm Assault)",
+				Version = "20261026",
+				Description = "Fast-paced insect RTS remake with mobile Mod Manager & controls",
+				Url = "https://github.com/nurbsn/OpenRA.Android/releases/download/v1.0.12/sa.oramod"
+			},
+			new()
+			{
+				Id = "hv",
+				Name = "OpenHV (Hard Vacuum)",
+				Version = "20261026",
+				Description = "Open-source sci-fi pixel-art RTS (100% free & offline assets)",
+				Url = "https://github.com/nurbsn/OpenRA.Android/releases/download/v1.0.12/hv.oramod"
+			},
+			new()
+			{
+				Id = "tdhd",
+				Name = "Command & Conquer: Tiberian Dawn HD",
+				Version = "20261026",
+				Description = "Tiberian Dawn using C&C Remastered HD assets (requires Remastered content)",
+				Url = "https://github.com/nurbsn/OpenRA.Android/releases/download/v1.0.12/tdhd.oramod"
+			},
+			new()
+			{
+				Id = "ss",
+				Name = "Command & Conquer: Sole Survivor",
+				Version = "20261026",
+				Description = "Classic hero-unit arena RTS mod adapted for nOpenRA",
+				Url = "https://github.com/nurbsn/OpenRA.Android/releases/download/v1.0.12/ss.oramod"
+			},
+			new()
+			{
+				Id = "dr",
+				Name = "OpenDR (Dark Reign)",
+				Version = "20261026",
+				Description = "Dark Reign RTS recreation adapted for nOpenRA",
+				Url = "https://github.com/nurbsn/OpenRA.Android/releases/download/v1.0.12/dr.oramod"
+			},
+			new()
+			{
+				Id = "raclassic",
+				Name = "Red Alert Classic",
+				Version = "20261026",
+				Description = "Faithful classic Red Alert ruleset using bundled RA assets",
+				Url = "https://github.com/nurbsn/OpenRA.Android/releases/download/v1.0.12/raclassic.oramod"
+			},
+			new()
+			{
+				Id = "sungrid",
+				Name = "Sungrid Protocol",
+				Version = "20261026",
+				Description = "Solarpunk Red Alert total conversion using bundled RA assets",
+				Url = "https://github.com/nurbsn/OpenRA.Android/releases/download/v1.0.12/sungrid.oramod"
+			},
+			new()
+			{
+				Id = "ca",
+				Name = "Combined Arms",
+				Version = "latest",
+				Description = "Red Alert + Tiberian Dawn + Tiberian Sun crossover RTS mod",
+				Url = "https://github.com/MustaSpike/OpenRA-Combined-Arms/releases/latest/download/Combined-Arms.zip"
+			},
+			new()
+			{
+				Id = "rv",
+				Name = "Romanov's Vengeance",
+				Version = "latest",
+				Description = "Red Alert 2 / Yuri's Revenge recreation on the OpenRA engine",
+				Url = "https://github.com/RA2-In-OpenRA/Romanovs-Vengeance/releases/latest/download/rv.oramod"
+			},
+			new()
+			{
+				Id = "sp",
+				Name = "Shattered Paradise",
+				Version = "latest",
+				Description = "Expanded Tiberian Sun mod with 5 playable factions",
+				Url = "https://github.com/Shattered-Paradise/Shattered-Paradise/releases/latest/download/sp.oramod"
+			}
+		];
+
+		void FetchModRepository()
+		{
+			if (isLoadingRepo)
+				return;
+
+			isLoadingRepo = true;
+			repoStatus = FluentProvider.GetMessage(RepoLoading);
+
+			Task.Run(async () =>
+			{
+				try
+				{
+					using (var client = HttpClientFactory.Create())
+					{
+						client.Timeout = TimeSpan.FromSeconds(15);
+						var json = await client.GetStringAsync(ModRepositoryUrl);
+						var manifest = JsonSerializer.Deserialize<ModRepoManifest>(json, RepoJsonOptions);
+						var entries = manifest?.Mods?.Where(m => !string.IsNullOrWhiteSpace(m?.Url) && !string.IsNullOrWhiteSpace(m.Name)).ToList();
+
+						Game.RunAfterTick(() =>
+						{
+							if (entries != null && entries.Count > 0)
+							{
+								repoMods = entries;
+								repoLoadedOnce = true;
+								repoStatus = $"{FluentProvider.GetMessage(RepoLoaded)} ({entries.Count})";
+							}
+							else
+								repoStatus = FluentProvider.GetMessage(RepoFallback);
+
+							isLoadingRepo = false;
+							BuildRepoList();
+						});
+					}
+				}
+				catch
+				{
+					Game.RunAfterTick(() =>
+					{
+						repoStatus = FluentProvider.GetMessage(RepoFallback);
+						isLoadingRepo = false;
+						BuildRepoList();
+					});
+				}
+			});
+		}
+
+		void BuildRepoList()
+		{
+			if (repoList == null || repoItemTemplate == null)
+				return;
+
+			repoList.RemoveChildren();
+
+			foreach (var mod in repoMods)
+			{
+				var entry = mod;
+				var item = ScrollItemWidget.Setup(
+					repoItemTemplate,
+					() => selectedRepoUrl == entry.Url,
+					() =>
+					{
+						selectedRepoUrl = entry.Url;
+						urlInput.Text = entry.Url;
+					},
+					() =>
+					{
+						urlInput.Text = entry.Url;
+						StartDownload(entry.Url);
+					});
+
+				var isInstalled = !string.IsNullOrWhiteSpace(entry.Id) && Game.Mods != null && Game.Mods.ContainsKey(entry.Id);
+				var titleText = string.IsNullOrWhiteSpace(entry.Version) ? entry.Name : $"{entry.Name} ({entry.Version})";
+
+				var titleLabel = item.Get<LabelWidget>("REPO_TITLE");
+				titleLabel.GetText = () => titleText;
+
+				var descLabel = item.Get<LabelWidget>("REPO_DESC");
+				descLabel.GetText = () => entry.Description ?? entry.Url;
+
+				var installButton = item.Get<ButtonWidget>("REPO_INSTALL_BUTTON");
+				installButton.GetText = () => isInstalled
+					? FluentProvider.GetMessage(RepoInstalled)
+					: FluentProvider.GetMessage(RepoInstall);
+				installButton.IsDisabled = () => isDownloading;
+				installButton.OnClick = () =>
+				{
+					selectedRepoUrl = entry.Url;
+					urlInput.Text = entry.Url;
+					StartDownload(entry.Url);
+				};
+
+				repoList.AddChild(item);
+			}
 		}
 	}
 }

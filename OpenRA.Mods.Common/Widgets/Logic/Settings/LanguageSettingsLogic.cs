@@ -42,6 +42,18 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		[FluentReference]
 		const string LanguageRu = "button-language-ru";
 
+		[FluentReference]
+		const string LanguageTr = "button-language-tr";
+
+		[FluentReference]
+		const string LanguageZh = "button-language-zh";
+
+		[FluentReference]
+		const string LanguageJa = "button-language-ja";
+
+		[FluentReference]
+		const string LanguageNb = "button-language-nb";
+
 		readonly GameSettings gameSettings;
 		string origLanguage;
 
@@ -55,6 +67,10 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			{ "pt", LanguagePt },
 			{ "it", LanguageIt },
 			{ "ru", LanguageRu },
+			{ "tr", LanguageTr },
+			{ "zh", LanguageZh },
+			{ "ja", LanguageJa },
+			{ "nb", LanguageNb },
 		};
 
 		[ObjectCreator.UseCtor]

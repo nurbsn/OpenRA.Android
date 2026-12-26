@@ -21,8 +21,8 @@ namespace OpenRA
 		public readonly int2 FarWindowHeights = new(900, 1300);
 
 		public readonly float DefaultScale = 1.0f;
-		public readonly float MaxZoomScale = 2.0f;
-		public readonly int MaxZoomWindowHeight = 240;
+		public readonly float MaxZoomScale = 4.0f;
+		public readonly int MaxZoomWindowHeight = 120;
 		public readonly bool AllowNativeZoom = true;
 
 		public readonly Size MinEffectiveResolution = OperatingSystem.IsAndroid() ? new(900, 600) : new(1024, 720);

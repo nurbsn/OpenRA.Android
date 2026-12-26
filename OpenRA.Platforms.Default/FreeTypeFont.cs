@@ -42,6 +42,12 @@ namespace OpenRA.Platforms.Default
 		internal static extern uint FT_New_Memory_Face(IntPtr library, IntPtr file_base, int file_size, int face_index, out IntPtr aface);
 
 		[DllImport("freetype6", CallingConvention = CallingConvention.Cdecl)]
+		internal static extern uint FT_New_Face(IntPtr library, [MarshalAs(UnmanagedType.LPUTF8Str)] string filepathname, int face_index, out IntPtr aface);
+
+		[DllImport("freetype6", CallingConvention = CallingConvention.Cdecl)]
+		internal static extern uint FT_Get_Char_Index(IntPtr face, uint charcode);
+
+		[DllImport("freetype6", CallingConvention = CallingConvention.Cdecl)]
 		internal static extern uint FT_Done_Face(IntPtr face);
 
 		[DllImport("freetype6", CallingConvention = CallingConvention.Cdecl)]
@@ -61,7 +67,10 @@ namespace OpenRA.Platforms.Default
 			Data = null
 		};
 
+		static readonly System.Threading.Lock FallbackLock = new();
 		static IntPtr library = IntPtr.Zero;
+		static IntPtr fallbackFace = IntPtr.Zero;
+		static bool fallbackInitialized;
 		readonly GCHandle faceHandle;
 		readonly IntPtr face;
 		bool disposed;
@@ -76,18 +85,87 @@ namespace OpenRA.Platforms.Default
 				throw new InvalidDataException("Failed to initialize font");
 		}
 
+		static IntPtr GetFallbackFace()
+		{
+			if (fallbackInitialized)
+				return fallbackFace;
+
+			lock (FallbackLock)
+			{
+				if (fallbackInitialized)
+					return fallbackFace;
+
+				fallbackInitialized = true;
+
+				string[] candidates;
+				if (OperatingSystem.IsAndroid())
+				{
+					candidates =
+					[
+						"/system/fonts/NotoSansCJK-Regular.ttc",
+						"/system/fonts/NotoSerifCJK-Regular.ttc",
+						"/system/fonts/DroidSansFallback.ttf",
+					];
+				}
+				else if (OperatingSystem.IsWindows())
+				{
+					var fontsDir = Environment.GetFolderPath(Environment.SpecialFolder.Fonts);
+					candidates =
+					[
+						Path.Combine(fontsDir, "msyh.ttc"),
+						Path.Combine(fontsDir, "YuGothR.ttc"),
+						Path.Combine(fontsDir, "meiryo.ttc"),
+						Path.Combine(fontsDir, "msgothic.ttc"),
+						Path.Combine(fontsDir, "simsun.ttc"),
+					];
+				}
+				else
+				{
+					candidates =
+					[
+						"/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+						"/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
+						"/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
+						"/usr/share/fonts/google-noto-cjk/NotoSansCJK-Regular.ttc",
+					];
+				}
+
+				foreach (var path in candidates)
+				{
+					if (!File.Exists(path))
+						continue;
+
+					if (FreeType.FT_New_Face(library, path, 0, out var loadedFace) == FreeType.OK && loadedFace != IntPtr.Zero)
+					{
+						fallbackFace = loadedFace;
+						break;
+					}
+				}
+
+				return fallbackFace;
+			}
+		}
+
 		public FontGlyph CreateGlyph(char c, int size, float deviceScale)
 		{
+			var targetFace = face;
+			if (FreeType.FT_Get_Char_Index(targetFace, c) == 0)
+			{
+				var cjkFace = GetFallbackFace();
+				if (cjkFace != IntPtr.Zero && FreeType.FT_Get_Char_Index(cjkFace, c) != 0)
+					targetFace = cjkFace;
+			}
+
 			var scaledSize = (uint)(size * deviceScale);
-			if (FreeType.FT_Set_Pixel_Sizes(face, scaledSize, scaledSize) != FreeType.OK)
+			if (FreeType.FT_Set_Pixel_Sizes(targetFace, scaledSize, scaledSize) != FreeType.OK)
 				return EmptyGlyph;
 
-			if (FreeType.FT_Load_Char(face, c, FreeType.FT_LOAD_RENDER) != FreeType.OK)
+			if (FreeType.FT_Load_Char(targetFace, c, FreeType.FT_LOAD_RENDER) != FreeType.OK)
 				return EmptyGlyph;
 
 			// Extract the glyph data we care about
 			// HACK: This uses raw pointer offsets to avoid defining structs and types that are 95% unnecessary
-			var glyph = Marshal.ReadIntPtr(IntPtr.Add(face, FreeType.FaceRecGlyphOffset)); // face->glyph
+			var glyph = Marshal.ReadIntPtr(IntPtr.Add(targetFace, FreeType.FaceRecGlyphOffset)); // face->glyph
 
 			var metrics = IntPtr.Add(glyph, FreeType.GlyphSlotMetricsOffset); // face->glyph->metrics
 			var metricsWidth = Marshal.ReadIntPtr(IntPtr.Add(metrics, FreeType.MetricsWidthOffset)); // face->glyph->metrics.width

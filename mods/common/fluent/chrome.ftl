@@ -310,6 +310,11 @@ button-command-bar-stop =
 
     Acts immediately on selected targets.
 
+button-command-bar-select-all = ALL
+button-command-bar-select-all-tooltip = Select all units on screen
+button-command-bar-deselect = X
+button-command-bar-deselect-tooltip = Deselect all units
+
 button-command-bar-queue-orders =
     .tooltip = Waypoint Mode
     .tooltipdesc =
@@ -766,6 +771,7 @@ button-tab-download-mods = Download Mods
 button-tab-storage-folder = Storage & Maps Folder
 button-mod-active = Active
 button-mod-switch = Switch
+button-delete-mod = Delete
 label-mod-active-tag = [ACTIVE]
 label-mod-version = version
 button-refresh-list = Refresh List
@@ -774,9 +780,12 @@ button-paste-link = Paste Link
 button-download-install = Download & Install
 label-ready-download = Ready to download
 label-popular-mods = Popular OpenRA Mods (click to fill link):
-button-preset-ca = Combined Arms
-button-preset-rv = Romanov's Vengeance
-button-preset-sp = Shattered Paradise
+button-repo-refresh = Refresh Repo
+label-repo-loading = Loading mod repository...
+label-repo-loaded = Online mod repository updated
+label-repo-fallback = Offline mode: showing default mods
+button-repo-install = Install
+button-repo-installed = Reinstall / Update
 label-storage-desc-1 = Content root directory for mods (/mods) and maps (/maps):
 label-storage-desc-2 = On modern Android /Android/data/ is locked. Choose a folder in shared storage:
 label-storage-presets = Quick locations (click to select):
@@ -807,4 +816,8 @@ button-language-fr = Français
 button-language-pt = Português
 button-language-it = Italiano
 button-language-ru = Русский
+button-language-tr = Türkçe
+button-language-zh = 中文
+button-language-ja = 日本語
+button-language-nb = Norsk
 

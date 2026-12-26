@@ -65,6 +65,128 @@ STORE_LISTINGS = {
             'Westwood Studios, or the official OpenRA developers. Command & Conquer, Red Alert, Tiberian Dawn, and Dune 2000 are registered '
             'trademarks of their respective owners and are mentioned solely for compatibility and reference purposes.'
         )
+    },
+    'tr-TR': {
+        'title': 'Red Tide RTS: Classic Warfare',
+        'shortDescription': 'Klasik gerçek zamanlı strateji (RTS)! Üs kur, çevrimdışı savaş, P2W yok!',
+        'fullDescription': (
+            'Red Tide RTS, Android dokunmatik ekranlar için optimize edilmiş açık kaynaklı, klasik bir '
+            'gerçek zamanlı strateji (RTS) oyunudur.\n\n'
+            '90\'ların efsanevi strateji oyunlarının ruhunu yaşa: kaynak topla, üs inşa et, teknoloji ağacını aç ve '
+            'kara, hava ve deniz ordularına komuta et. Tamamen ücretsiz — reklam yok, bekleme sayacı yok, '
+            'pay-to-win yok!\n\n'
+            'SAF RTS STRATEJİ ÖZELLİKLERİ:\n'
+            '• Klasik Gerçek Zamanlı Strateji (RTS): enerji sınırı veya mikro ödeme yok — sadece taktik ve komuta becerisi.\n'
+            '• Üs Kurma ve Ekonomi: santraller, kışlalar, maden rafinerileri, tank fabrikaları, radar ve tersaneler inşa et.\n'
+            '• Kara, Hava ve Deniz Savaşları: tanklar, toplar, piyadeler, helikopterler, jetler, denizaltılar ve kruvazörler.\n'
+            '• Çevrimdışı Çarpışma ve Çok Oyunculu: internetsiz her yerde yapay zekaya karşı oyna veya çevrimiçi maçlara katıl.\n'
+            '• Dokunmatik Taktik Kontroller: tek parmakla kamera kaydırma, iki parmakla yakınlaştırma ve basılı tutarak kutu seçimi.\n'
+            '• Hızlı Komut Çubuğu ve Üretim Paneli: tümünü seç (ALL), dağıt, iptal (X), 5 ordu grubu ve onaylı (✓) bina yerleştirme.\n'
+            '• Mod ve Harita Yöneticisi: klasik modlar arasında geçiş yap (Red Alert, Tiberian Dawn, Dune 2000) ve harita indir.\n'
+            '• Çoklu Dil Desteği: Türkçe, İngilizce, Lehçe, Almanca, İspanyolca, Fransızca, Portekizce, İtalyanca, Rusça, Çince ve Japonca.\n\n'
+            'AÇIK KAYNAK VE LİSANS (GPLv3):\n'
+            'Red Tide RTS, GNU GPLv3 lisansı altında açık kaynaklı OpenRA motoru üzerine kurulmuş bağımsız bir topluluk projesidir.\n'
+            'Kaynak kodu: https://github.com/nurbsn/OpenRA.Android\n\n'
+            'YASAL UYARI:\n'
+            'Bu uygulama Electronic Arts Inc., Westwood Studios veya resmi OpenRA geliştiricileri ile bağlantılı değildir. '
+            'Command & Conquer, Red Alert, Tiberian Dawn ve Dune 2000 ticari markaları ilgili sahiplerine aittir.'
+        )
+    },
+    'zh-CN': {
+        'title': 'Red Tide RTS: Classic Warfare',
+        'shortDescription': '经典纯正RTS即时战略手游！建造基地、离线遭遇战，无氪金无广告！',
+        'fullDescription': (
+            'Red Tide RTS 是一款专为 Android 触屏优化的经典开源即时战略（RTS）游戏。\n\n'
+            '重温 90 年代经典战争策略玩法：采集矿产资源、建造基地、解锁科技树，并指挥陆军、空军与海军协同作战。'
+            '100% 免费开源——无广告、无体力等待时间、零氪金（No Pay-to-Win）！\n\n'
+            '纯正即时战略（RTS）特色：\n'
+            '• 经典即时战略：没有能量条、没有加速道具或内购——纯粹依靠战术与微操实力取胜。\n'
+            '• 基地建设与经济：建造发电厂、兵营、矿石精炼厂、战车工厂、雷达站和造船厂，稳固资源补给线。\n'
+            '• 陆海空立体战争：指挥主战坦克、机动火炮、火箭步兵、武装直升机、喷气战机、潜艇与巡洋舰。\n'
+            '• 离线遭遇战与多人联机：无需网络即可随时离线对战 AI 电脑指挥官，或加入玩家多人联机对战。\n'
+            '• 触屏战术操控：单指流畅拖动视角、双指捏合战术缩放、长按矩形框选单位与精确指挥。\n'
+            '• 快捷指令栏与建造面板：一键全选（ALL）、散开、取消（X）、5 组部队编队、集结点旗帜及建造确认按钮（✓）。\n'
+            '• 内置模组与地图管理器：支持切换经典战略模组（Red Alert、Tiberian Dawn、Dune 2000）并下载社区地图。\n'
+            '• 多语言界面：支持简体中文、英语、日语、土耳其语、波兰语、德语、法语、西班牙语、葡萄牙语、意大利语和俄语。\n\n'
+            '开源与许可协议（GPLv3）：\n'
+            'Red Tide RTS 是基于开源 OpenRA 引擎构建的独立社区项目，遵循 GNU GPLv3 协议发布。\n'
+            '源代码：https://github.com/nurbsn/OpenRA.Android\n\n'
+            '法律免责声明：\n'
+            '本应用为独立社区项目，与 Electronic Arts Inc.、Westwood Studios 或 OpenRA 官方开发团队无隶属、赞助或授权关系。'
+            'Command & Conquer、Red Alert、Tiberian Dawn 和 Dune 2000 为其各自所有者的注册商标，此处仅作兼容性说明。'
+        )
+    },
+    'zh-TW': {
+        'title': 'Red Tide RTS: Classic Warfare',
+        'shortDescription': '經典純正RTS即時戰略遊戲！建造基地、離線對戰AI，無課金無廣告！',
+        'fullDescription': (
+            'Red Tide RTS 是一款專為 Android 觸控螢幕優化的經典開源即時戰略（RTS）遊戲。\n\n'
+            '重溫 90 年代經典戰爭策略體驗：採集資源、建造基地、解鎖科技樹，並指揮陸海空聯軍作戰。'
+            '100% 免費開源——無廣告、無等待計時器、無課金制（No Pay-to-Win）！\n\n'
+            '純正 RTS 即時戰略特色：\n'
+            '• 經典即時戰略：沒有體力限制或付費強化，全憑戰術規劃與臨場指揮取勝。\n'
+            '• 基地建設與經濟：建造發電廠、兵營、礦石精煉廠、戰車工廠、雷達與造船廠。\n'
+            '• 陸海空全面戰爭：指揮坦克、自走砲、火箭步兵、武裝直升機、戰機、潛艦與巡洋艦。\n'
+            '• 離線遭遇戰與多人連線：無需網路即可離線挑戰 AI 指揮官，或加入多人連線對戰。\n'
+            '• 觸控戰術操作：單指滑動平移、雙指縮放視角、長按框選部隊與直接微操。\n'
+            '• 快捷指令與建造面板：一鍵全選（ALL）、散開、取消（X）、5 組編隊與建造確認按鈕（✓）。\n'
+            '• 內建模組與地圖管理器：支援經典戰略模組（Red Alert、Tiberian Dawn、Dune 2000）及社群地圖下載。\n\n'
+            '開源與授權條款（GPLv3）：\n'
+            'Red Tide RTS 基於開源 OpenRA 引擎開發，依 GNU GPLv3 授權條款釋出。\n'
+            '原始碼：https://github.com/nurbsn/OpenRA.Android\n\n'
+            '免責聲明：\n'
+            '本應用為獨立社群專案，與 Electronic Arts Inc.、Westwood Studios 或 OpenRA 官方團隊無關。'
+            'Command & Conquer、Red Alert、Tiberian Dawn 及 Dune 2000 為其各自擁有者之註冊商標。'
+        )
+    },
+    'ja-JP': {
+        'title': 'Red Tide RTS: Classic Warfare',
+        'shortDescription': '本格クラシックRTS戦略ゲーム！基地建設＆オフライン対戦、無課金・広告なし！',
+        'fullDescription': (
+            'Red Tide RTS は Android のタッチ操作に最適化された、オープンソースの本格リアルタイムストラテジー（RTS）ゲームです。\n\n'
+            '90年代の名作戦略ゲームの醍醐味を体験しよう：資源を採掘し、基地を建設し、技術ツリーを解放して、'
+            '陸・海・空の部隊を指揮して敵陣を制圧。完全無料・オープンソースで、広告や待ち時間タイマー、Pay-to-Win 要素は一切ありません！\n\n'
+            '本格 RTS の主な特徴：\n'
+            '• 純粋なリアルタイムストラテジー：スタミナ制限や課金ブーストなし、純粋な戦略と操作技術で勝負。\n'
+            '• 基地建設と経済運営：発電所、兵舎、鉱石精製所、戦車工場、レーダー、造船所を建設。\n'
+            '• 陸・海・空の総力戦：戦車、自走砲、ロケット歩兵、攻撃ヘリ、戦闘機、潜水艦、巡洋艦を指揮。\n'
+            '• オフラインスカーミッシュ＆マルチプレイ：ネット接続なしでいつでも AI と対戦可能。オンライン対戦にも対応。\n'
+            '• タッチ操作に最適化：指1本のカメラ移動、2本指ピンチズーム、長押し範囲選択など直感的な操作を実現。\n'
+            '• クイックコマンド＆生産パネル：全選択（ALL）、散開、キャンセル（X）、5つの部隊グループ、建設確定ボタン（✓）を搭載。\n'
+            '• MOD・マップ管理機能：定番戦略 MOD（Red Alert、Tiberian Dawn、Dune 2000）の切り替えやカスタムマップの導入に対応。\n'
+            '• 多言語対応：日本語、英語、中国語、トルコ語、ポーランド語、ドイツ語、スペイン語、フランス語、ポルトガル語、イタリア語、ロシア語。\n\n'
+            'オープンソース＆ライセンス（GPLv3）：\n'
+            'Red Tide RTS はオープンソースの OpenRA エンジンを基盤とした独立コミュニティプロジェクトであり、GNU GPLv3 のもとで公開されています。\n'
+            'ソースコード：https://github.com/nurbsn/OpenRA.Android\n\n'
+            '免責事項：\n'
+            '本アプリは独立したコミュニティプロジェクトであり、Electronic Arts Inc.、Westwood Studios、または公式 OpenRA 開発チームとは一切関係ありません。'
+            'Command & Conquer、Red Alert、Tiberian Dawn、Dune 2000 は各権利者の登録商標です。'
+        )
+    },
+    'no-NO': {
+        'title': 'Red Tide RTS: Classic Warfare',
+        'shortDescription': 'Klassisk sanntidsstrategi (RTS)! Bygg baser, kjemp offline, ingen P2W!',
+        'fullDescription': (
+            'Red Tide RTS er et klassisk sanntidsstrategispill (RTS) med åpen kildekode, '
+            'optimalisert for berøringsskjermer på Android.\n\n'
+            'Opplev ekte 90-talls RTS-krigføring: samle ressurser, bygg baser, lås opp teknologitrær og kommander '
+            'hærer til lands, til sjøs og i luften. 100 % gratis — uten reklame, uten ventetidtakere og uten pay-to-win!\n\n'
+            'EKTE RTS-STRATEGIFUNKSJONER:\n'
+            '• Klassisk sanntidsstrategi (RTS): ingen energibegrensninger eller mikrotransaksjoner — kun taktikk og ferdigheter.\n'
+            '• Basebygging og økonomi: bygg kraftverk, brakker, malmraffinerier, stridsvognfabrikker, radar og skipsverft.\n'
+            '• Land-, luft- og sjøkrig: kommander stridsvogner, artilleri, rakettinfanteri, helikoptre, jagerfly, ubåter og kryssere.\n'
+            '• Offline trefning og flerspiller: spill uten internett mot smart AI overalt, eller bli med i flerspillerkamper.\n'
+            '• Berøringsvennlige kontroller: jevn kamerapanorering med én finger, klyp-for-å-zoome og hold-for-å-merke.\n'
+            '• Hurtiglinje og produksjonspanel: velg alle (ALL), spre enheter, avbryt (X), 5 enhetsgrupper og bekreftet plassering (✓).\n'
+            '• Innebygd mod- og kartbehandler: bytt mellom klassiske strategimods (Red Alert, Tiberian Dawn, Dune 2000) og last ned kart.\n'
+            '• Flerspråklig grensesnitt: norsk, engelsk, polsk, tysk, spansk, fransk, portugisisk, italiensk, russisk, tyrkisk, kinesisk og japansk.\n\n'
+            'ÅPEN KILDEKODE OG LISENS (GPLv3):\n'
+            'Red Tide RTS er et uavhengig fellesskapsprosjekt basert på OpenRA-motoren under GNU General Public License v3.0 (GPLv3).\n'
+            'Kildekode: https://github.com/nurbsn/OpenRA.Android\n\n'
+            'ANSVARSFRASKRIVELSE (DISCLAIMER):\n'
+            'Denne appen er ikke tilknyttet, godkjent eller sponset av Electronic Arts Inc., Westwood Studios eller de offisielle OpenRA-utviklerne. '
+            'Command & Conquer, Red Alert, Tiberian Dawn og Dune 2000 er registrerte varemerker som tilhører sine respektive eiere.'
+        )
     }
 }
 
@@ -177,11 +299,11 @@ def upload_bundle(aab_path=None, track='internal', status='completed', update_li
         release_notes = [
             {
                 'language': 'pl-PL',
-                'text': 'Wersja 1.0.11 naprawia blokowanie się gry w trybie umieszczania budynku na ekranach dotykowych (np. gdy wybrany teren jest niedozwolony). Panel sterowania kolejką budowy pozostaje widoczny podczas stawiania budynku i zyskuje przycisk zatwierdzania (✓), który podświetla się na zielono na poprawnym terenie, oraz umożliwia w każdej chwili anulowanie umieszczania (X) lub anulowanie budowy (-1 / ⊘) ze zwrotem kosztów. Odblokowano też lewy przycisk X w trybach wskazywania.'
+                'text': 'Wersja 1.0.12: nowe zdalne repozytorium modów w aplikacji (C&C Tiberian Dawn, Dune 2000, Polanie, OpenSA, OpenHV, Tiberian Dawn HD, Sole Survivor, OpenDR, RA Classic, Sungrid Protocol i inne) z przyciskiem usuwania, odchudzona paczka startowa tylko z Red Alert, większy zoom kamery, 4 nowe języki (chiński, japoński, turecki, norweski) z obsługą czcionek CJK, pionowe menu szybkich akcji, „Wieści z pola bitwy” z GitHuba oraz poprawki stabilności z OpenRA.'
             },
             {
                 'language': 'en-US',
-                'text': 'Version 1.0.11 fixes getting stuck in building placement mode on touchscreens (e.g. when terrain is invalid). The build queue control panel now stays visible during building placement with a dedicated Confirm button (✓) that lights up green on valid terrain, while allowing you to cancel placement (X) or cancel/refund construction (-1 / ⊘) at any time. The left-bar X button also remains enabled during placement and targeting modes.'
+                'text': 'Version 1.0.12: built-in remote Mod Repository (Tiberian Dawn, Dune 2000, Polanie, OpenSA, OpenHV, Tiberian Dawn HD, Sole Survivor, OpenDR, RA Classic, Sungrid Protocol & more) with mod Delete button, slimmer Red Alert-only base package, higher max camera zoom, 4 new languages (Chinese, Japanese, Turkish, Norwegian) with CJK font fallback, unified vertical quick action bar, GitHub Battlefield News feed, and OpenRA stability fixes.'
             }
         ]
 

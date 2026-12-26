@@ -44,7 +44,7 @@ $zip = [System.IO.Compression.ZipFile]::Open($dest, [System.IO.Compression.ZipAr
 
 $searchDirs = @("mods", "glsl") | ForEach-Object { Join-Path $repoRoot $_ } | Where-Object { Test-Path $_ }
 $files = Get-ChildItem -Path $searchDirs -Recurse -File | Where-Object {
-    $_.FullName -notmatch '[\\/]mods[\\/](ts|ts-content)([\\/]|$)'
+    $_.FullName -notmatch '[\\/]mods[\\/](cnc|cnc-content|d2k|d2k-content|ts|ts-content|polanie|all)([\\/]|$)'
 }
 $prefix = if ($repoRoot.EndsWith("\") -or $repoRoot.EndsWith("/")) { $repoRoot } else { $repoRoot + "\" }
 $count = 0

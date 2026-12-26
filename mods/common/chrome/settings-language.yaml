@@ -104,6 +104,38 @@ Container@LANGUAGE_PANEL:
 							Height: 35
 							Text: button-language-ru
 							Font: Bold
+				Container@ROW_BUTTONS_3:
+					Width: PARENT_WIDTH - 24
+					Height: 40
+					Children:
+						Button@BUTTON_LANG_TR:
+							X: 10
+							Y: 2
+							Width: 130
+							Height: 35
+							Text: button-language-tr
+							Font: Bold
+						Button@BUTTON_LANG_ZH:
+							X: 150
+							Y: 2
+							Width: 130
+							Height: 35
+							Text: button-language-zh
+							Font: Bold
+						Button@BUTTON_LANG_JA:
+							X: 290
+							Y: 2
+							Width: 130
+							Height: 35
+							Text: button-language-ja
+							Font: Bold
+						Button@BUTTON_LANG_NB:
+							X: 430
+							Y: 2
+							Width: 130
+							Height: 35
+							Text: button-language-nb
+							Font: Bold
 				Container@ROW_INFO:
 					Width: PARENT_WIDTH - 24
 					Height: 80

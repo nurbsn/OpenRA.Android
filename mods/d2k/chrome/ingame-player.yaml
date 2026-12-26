@@ -26,24 +26,20 @@ Container@PLAYER_WIDGETS:
 					HotkeyPrefix: SupportPower
 					HotkeyCount: 6
 		Image@COMMAND_BAR_BACKGROUND:
-			X: 0
-			Y: WINDOW_HEIGHT - HEIGHT
-			Width: 451
-			Height: 43
-			ImageCollection: commandbar
-			ImageName: background
-			ClickThrough: False
+			Visible: False
 		Container@COMMAND_BAR:
 			Logic: CommandBarLogic
-			X: 24
-			Y: WINDOW_HEIGHT - HEIGHT - 9
-			Width: 275
-			Height: 41
+			X: 6
+			Y: 28
+			Width: 42
+			Height: 465
 			Children:
 				LogicKeyListener@MODIFIER_OVERRIDES:
 				Button@ATTACK_MOVE:
-					Width: 34
-					Height: 41
+					X: 0
+					Y: 0
+					Width: 42
+					Height: 30
 					VisualHeight: 0
 					Background: command-button
 					Key: AttackMove
@@ -54,14 +50,15 @@ Container@PLAYER_WIDGETS:
 					TooltipTemplate: BUTTON_WITH_DESC_HIGHLIGHT_TOOLTIP
 					Children:
 						Image@ICON:
-							X: 4
-							Y: 8
+							X: 9
+							Y: 3
 							ImageCollection: command-icons
 							ImageName: attack-move
 				Button@FORCE_MOVE:
-					X: 35
-					Width: 34
-					Height: 41
+					Y: 31
+					X: 0
+					Width: 42
+					Height: 30
 					VisualHeight: 0
 					Background: command-button
 					DisableKeySound: true
@@ -71,14 +68,15 @@ Container@PLAYER_WIDGETS:
 					TooltipTemplate: BUTTON_WITH_DESC_HIGHLIGHT_TOOLTIP
 					Children:
 						Image@ICON:
-							X: 4
-							Y: 8
+							X: 9
+							Y: 3
 							ImageCollection: command-icons
 							ImageName: force-move
 				Button@FORCE_ATTACK:
-					X: 70
-					Width: 34
-					Height: 41
+					Y: 62
+					X: 0
+					Width: 42
+					Height: 30
 					VisualHeight: 0
 					Background: command-button
 					DisableKeySound: true
@@ -88,14 +86,15 @@ Container@PLAYER_WIDGETS:
 					TooltipTemplate: BUTTON_WITH_DESC_HIGHLIGHT_TOOLTIP
 					Children:
 						Image@ICON:
-							X: 4
-							Y: 8
+							X: 9
+							Y: 3
 							ImageCollection: command-icons
 							ImageName: force-attack
 				Button@GUARD:
-					X: 105
-					Width: 34
-					Height: 41
+					Y: 93
+					X: 0
+					Width: 42
+					Height: 30
 					VisualHeight: 0
 					Background: command-button
 					Key: Guard
@@ -105,14 +104,15 @@ Container@PLAYER_WIDGETS:
 					TooltipContainer: TOOLTIP_CONTAINER
 					Children:
 						Image@ICON:
-							X: 4
-							Y: 8
+							X: 9
+							Y: 3
 							ImageCollection: command-icons
 							ImageName: guard
 				Button@DEPLOY:
-					X: 140
-					Width: 34
-					Height: 41
+					Y: 124
+					X: 0
+					Width: 42
+					Height: 30
 					VisualHeight: 0
 					Background: command-button
 					Key: Deploy
@@ -123,14 +123,15 @@ Container@PLAYER_WIDGETS:
 					TooltipContainer: TOOLTIP_CONTAINER
 					Children:
 						Image@ICON:
-							X: 4
-							Y: 8
+							X: 9
+							Y: 3
 							ImageCollection: command-icons
 							ImageName: deploy
 				Button@SCATTER:
-					X: 175
-					Width: 34
-					Height: 41
+					Y: 155
+					X: 0
+					Width: 42
+					Height: 30
 					VisualHeight: 0
 					Background: command-button
 					Key: Scatter
@@ -141,14 +142,15 @@ Container@PLAYER_WIDGETS:
 					TooltipContainer: TOOLTIP_CONTAINER
 					Children:
 						Image@ICON:
-							X: 4
-							Y: 8
+							X: 9
+							Y: 3
 							ImageCollection: command-icons
 							ImageName: scatter
 				Button@STOP:
-					X: 210
-					Width: 34
-					Height: 41
+					Y: 186
+					X: 0
+					Width: 42
+					Height: 30
 					VisualHeight: 0
 					Background: command-button
 					Key: Stop
@@ -159,14 +161,15 @@ Container@PLAYER_WIDGETS:
 					TooltipContainer: TOOLTIP_CONTAINER
 					Children:
 						Image@ICON:
-							X: 4
-							Y: 8
+							X: 9
+							Y: 3
 							ImageCollection: command-icons
 							ImageName: stop
 				Button@QUEUE_ORDERS:
-					X: 245
-					Width: 34
-					Height: 41
+					Y: 217
+					X: 0
+					Width: 42
+					Height: 30
 					VisualHeight: 0
 					Background: command-button
 					DisableKeySound: true
@@ -176,22 +179,106 @@ Container@PLAYER_WIDGETS:
 					TooltipTemplate: BUTTON_WITH_DESC_HIGHLIGHT_TOOLTIP
 					Children:
 						Image@ICON:
-							X: 4
-							Y: 8
+							X: 9
+							Y: 3
 							ImageCollection: command-icons
 							ImageName: queue-orders
+				Button@SELECT_ALL:
+					X: 0
+					Y: 248
+					Width: 42
+					Height: 30
+					VisualHeight: 0
+					Background: command-button
+					DisableKeySound: true
+					Text: button-command-bar-select-all
+					Font: TinyBold
+					TooltipText: button-command-bar-select-all-tooltip
+					TooltipContainer: TOOLTIP_CONTAINER
+					TooltipTemplate: SIMPLE_TOOLTIP
+				Button@DESELECT:
+					X: 0
+					Y: 279
+					Width: 42
+					Height: 30
+					VisualHeight: 0
+					Background: command-button
+					DisableKeySound: true
+					Text: button-command-bar-deselect
+					Font: Bold
+					TextColor: FFFF00
+					TooltipText: button-command-bar-deselect-tooltip
+					TooltipContainer: TOOLTIP_CONTAINER
+					TooltipTemplate: SIMPLE_TOOLTIP
+				Button@GROUP_1:
+					X: 0
+					Y: 310
+					Width: 42
+					Height: 30
+					VisualHeight: 0
+					Background: command-button
+					DisableKeySound: true
+					Font: TinyBold
+					TooltipContainer: TOOLTIP_CONTAINER
+					TooltipTemplate: SIMPLE_TOOLTIP
+				Button@GROUP_2:
+					X: 0
+					Y: 341
+					Width: 42
+					Height: 30
+					VisualHeight: 0
+					Background: command-button
+					DisableKeySound: true
+					Font: TinyBold
+					TooltipContainer: TOOLTIP_CONTAINER
+					TooltipTemplate: SIMPLE_TOOLTIP
+				Button@GROUP_3:
+					X: 0
+					Y: 372
+					Width: 42
+					Height: 30
+					VisualHeight: 0
+					Background: command-button
+					DisableKeySound: true
+					Font: TinyBold
+					TooltipContainer: TOOLTIP_CONTAINER
+					TooltipTemplate: SIMPLE_TOOLTIP
+				Button@GROUP_4:
+					X: 0
+					Y: 403
+					Width: 42
+					Height: 30
+					VisualHeight: 0
+					Background: command-button
+					DisableKeySound: true
+					Font: TinyBold
+					TooltipContainer: TOOLTIP_CONTAINER
+					TooltipTemplate: SIMPLE_TOOLTIP
+				Button@GROUP_5:
+					X: 0
+					Y: 434
+					Width: 42
+					Height: 30
+					VisualHeight: 0
+					Background: command-button
+					DisableKeySound: true
+					Font: TinyBold
+					TooltipContainer: TOOLTIP_CONTAINER
+					TooltipTemplate: SIMPLE_TOOLTIP
 		Container@STANCE_BAR:
 			Logic: StanceSelectorLogic
-			X: 316
-			Y: WINDOW_HEIGHT - HEIGHT - 11
-			Width: 138
-			Height: 26
+			X: 6
+			Y: 501
+			Width: 42
+			Height: 124
 			Children:
 				Button@STANCE_ATTACKANYTHING:
-					Width: 29
-					Height: 26
+					X: 0
+					Y: 0
+					Width: 42
+					Height: 30
 					VisualHeight: 0
-					Background:
+					Background: command-button
 					Key: StanceAttackAnything
 					DisableKeyRepeat: true
 					DisableKeySound: true
@@ -200,16 +287,17 @@ Container@PLAYER_WIDGETS:
 					TooltipContainer: TOOLTIP_CONTAINER
 					Children:
 						Image@ICON:
-							X: 6
-							Y: 5
+							X: 13
+							Y: 7
 							ImageCollection: stance-icons
 							ImageName: attack-anything
 				Button@STANCE_DEFEND:
-					X: 29
-					Width: 29
-					Height: 26
+					Y: 31
+					X: 0
+					Width: 42
+					Height: 30
 					VisualHeight: 0
-					Background:
+					Background: command-button
 					Key: StanceDefend
 					DisableKeyRepeat: true
 					DisableKeySound: true
@@ -218,16 +306,17 @@ Container@PLAYER_WIDGETS:
 					TooltipContainer: TOOLTIP_CONTAINER
 					Children:
 						Image@ICON:
-							X: 6
-							Y: 5
+							X: 13
+							Y: 7
 							ImageCollection: stance-icons
 							ImageName: defend
 				Button@STANCE_RETURNFIRE:
-					X: 58
-					Width: 29
-					Height: 26
+					Y: 62
+					X: 0
+					Width: 42
+					Height: 30
 					VisualHeight: 0
-					Background:
+					Background: command-button
 					Key: StanceReturnFire
 					DisableKeyRepeat: true
 					DisableKeySound: true
@@ -236,16 +325,17 @@ Container@PLAYER_WIDGETS:
 					TooltipContainer: TOOLTIP_CONTAINER
 					Children:
 						Image@ICON:
-							X: 6
-							Y: 5
+							X: 13
+							Y: 7
 							ImageCollection: stance-icons
 							ImageName: return-fire
 				Button@STANCE_HOLDFIRE:
-					X: 87
-					Width: 29
-					Height: 26
+					Y: 93
+					X: 0
+					Width: 42
+					Height: 30
 					VisualHeight: 0
-					Background:
+					Background: command-button
 					Key: StanceHoldFire
 					DisableKeyRepeat: true
 					DisableKeySound: true
@@ -254,8 +344,8 @@ Container@PLAYER_WIDGETS:
 					TooltipContainer: TOOLTIP_CONTAINER
 					Children:
 						Image@ICON:
-							X: 6
-							Y: 5
+							X: 13
+							Y: 7
 							ImageCollection: stance-icons
 							ImageName: hold-fire
 		Container@MUTE_INDICATOR:

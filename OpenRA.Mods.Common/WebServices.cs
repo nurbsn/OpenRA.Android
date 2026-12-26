@@ -21,7 +21,7 @@ namespace OpenRA.Mods.Common
 		public readonly string ServerList = "https://master.openra.net/games";
 		public readonly string ServerAdvertise = "https://master.openra.net/ping";
 		public readonly string MapRepository = "https://resource.openra.net/map/";
-		public readonly string GameNews = "https://master.openra.net/gamenews";
+		public readonly string GameNews = "https://raw.githubusercontent.com/nurbsn/OpenRA.Android/main/news.yaml";
 		public readonly string GameNewsFileName = "news.yaml";
 		public readonly string VersionCheck = "https://master.openra.net/versioncheck";
 
