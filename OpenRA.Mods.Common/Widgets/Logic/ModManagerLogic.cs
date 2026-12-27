@@ -595,9 +595,9 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			{
 				Id = "polanie",
 				Name = "Polanie (1996 / Słowianie RTS)",
-				Version = "bleed-20261017",
-				Description = "Classic Polish Slavic RTS recreated on the OpenRA engine",
-				Url = "https://github.com/nurbsn/OpenRA.Android/releases/download/v1.0.12/polanie.oramod"
+				Version = "20261227",
+				Description = "Classic Polish Slavic RTS with interactive campaign map & 3 campaigns recreated on OpenRA",
+				Url = "https://github.com/nurbsn/OpenRA.Android/releases/download/v1.0.13/polanie.oramod"
 			},
 			new()
 			{

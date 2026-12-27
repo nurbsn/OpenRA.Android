@@ -42,6 +42,8 @@ namespace OpenRA.Mods.Common.Widgets
 		public ResourceBarOrientation Orientation = ResourceBarOrientation.Vertical;
 		public string IndicatorCollection = "sidebar-bits";
 		public string IndicatorImage = "indicator";
+		public readonly bool FillWithUsed = false;
+		public readonly Color? CustomFillColor = null;
 
 		public Func<float> GetProvided = () => 0;
 		public Func<float> GetUsed = () => 0;
@@ -96,24 +98,26 @@ namespace OpenRA.Mods.Common.Widgets
 
 			var b = RenderBounds;
 
-			var color = GetBarColor();
+			var color = CustomFillColor ?? GetBarColor();
+			var fillFrac = FillWithUsed ? (provided > 0 ? Math.Clamp(used / provided, 0f, 1f) : 0f) : providedFrac;
+			var indFrac = FillWithUsed ? fillFrac : usedFrac;
 			if (Orientation == ResourceBarOrientation.Vertical)
 			{
-				var tl = new Vector3(b.X, (int)OpenRA.Graphics.Util.Lerp(b.Bottom, b.Top, providedFrac), 0);
-				var br = tl + new Vector3(b.Width, (int)(providedFrac * b.Height), 0);
+				var tl = new Vector3(b.X, (int)OpenRA.Graphics.Util.Lerp(b.Bottom, b.Top, fillFrac), 0);
+				var br = tl + new Vector3(b.Width, (int)(fillFrac * b.Height), 0);
 				Game.Renderer.RgbaColorRenderer.FillRect(tl, br, color);
 
 				var x = (b.Left + b.Right - indicator.Size.X) / 2;
-				var y = (int)OpenRA.Graphics.Util.Lerp(b.Bottom, b.Top, usedFrac) - indicator.Size.Y / 2;
+				var y = (int)OpenRA.Graphics.Util.Lerp(b.Bottom, b.Top, indFrac) - indicator.Size.Y / 2;
 				WidgetUtils.DrawSprite(indicator, new Vector2(x, y));
 			}
 			else
 			{
 				var tl = new Vector3(b.X, b.Y, 0);
-				var br = tl + new Vector3((int)(providedFrac * b.Width), b.Height, 0);
+				var br = tl + new Vector3((int)(fillFrac * b.Width), b.Height, 0);
 				Game.Renderer.RgbaColorRenderer.FillRect(tl, br, color);
 
-				var x = (int)OpenRA.Graphics.Util.Lerp(b.Left, b.Right, usedFrac) - indicator.Size.X / 2;
+				var x = (int)OpenRA.Graphics.Util.Lerp(b.Left, b.Right, indFrac) - indicator.Size.X / 2;
 				var y = (b.Bottom + b.Top - indicator.Size.Y) / 2;
 				WidgetUtils.DrawSprite(indicator, new Vector2(x, y));
 			}

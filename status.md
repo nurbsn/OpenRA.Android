@@ -1,28 +1,24 @@
 # Status Projektu: nOpenRA (Port Android)
-Data aktualizacji: 2026-12-17
+Data aktualizacji: 2026-12-27
 
-## 1. Wydanie v1.0.11 (Release 12) – Zatwierdzanie i anulowanie umieszczania budynku na ekranie dotykowym
+## 1. Wydanie v1.0.13 (Release 14) – Kampanie Polanie, mapa prowincji i odświeżone `polanie.oramod`
 
-Przygotowano wersję **v1.0.11** (versionCode: **12**):
+Przygotowano wersję **v1.0.13** (versionCode: **14**) po zakończeniu wydania **v1.0.12** (zdalne repozytorium modów z 13 modami, przycisk usuwania modów, odchudzona paczka startowa tylko z `ra`, 4 nowe języki z obsługą CJK, większy zoom, pionowe menu akcji, `news.yaml` na GitHubie oraz poprawki z upstreamu `OpenRA/OpenRA`):
 
-- **Dwuetapowe wyznaczanie i zatwierdzanie miejsca budowy (`PlaceBuildingOrderGenerator`)**:
-  - Na Androidzie wybrana pozycja podglądu budynku pamiętana jest we współrzędnych świata (domyślnie środek ekranu) i nie przesuwa się przy kliknięciu przycisków UI.
-  - Dotknięcie lub przeciągnięcie po mapie ustawia podgląd bez natychmiastowego zamykania trybu na błędnym terenie, a `TryConfirmPlacement()` stawia budynek po zatwierdzeniu.
-- **Stały panel sterowania kolejką budowy z przyciskiem `✓` (`ProductionPaletteWidget`)**:
-  - Panel kolejki budowy nie znika po wejściu w tryb umieszczania budynku (`READY`) i wyświetla na górze przycisk zatwierdzenia miejsca budowy (`✓`, podświetlany na zielono na poprawnym terenie).
-  - Przycisk `X` na dole panelu anuluje tryb umieszczania budynku, a `-1` i `⊘` pozwalają w każdej chwili anulować budowę gotowego budynku ze zwrotem kosztów.
-  - Zablokowano pauzę (`||`) dla budynków już ukończonych.
-- **Odblokowanie lewego przycisku `X` i dopracowanie analizatorów (`CommandBarLogic`, `WorldInteractionControllerWidget`, `ExceptionHandler`)**:
-  - Przycisk `X` (`DESELECT`) na lewym pasku pozostaje aktywny poza `UnitOrderGenerator`, umożliwiając anulowanie trybów stawiania/celowania.
-  - Ukryto pierścień zaznaczania obszarowego poza `UnitOrderGenerator` i poprawiono `CA1830` w `ExceptionHandler`.
+- **Interaktywna przeglądarka kampanii i mapa prowincji dla moda Polanie**:
+  - Dodano `PolanieCampaignMapWidget` oraz `PolanieMissionBrowserLogic` obsługujące 3 kampanie (*Powrót Mirka*, *K. Fornalski*, *Zjednoczenie Słowian*) z mapą 25 prowincji i podpowiedziami plemion.
+  - Rozszerzono `ResourceBarWidget` o obsługę `FillWithUsed` i `CustomFillColor` dla pionowego paska mleka w modzie Polanie.
+  - Wyczyszczono wszystkie 5 ostrzeżeń analizatorów Roslynator/IDE w kodzie Polanie i zweryfikowano build `make.cmd check` z zerową liczbą błędów i ostrzeżeń.
+- **Odświeżona paczka `polanie.oramod`**:
+  - Zaktualizowano paczkę z 9 nowymi plikami (m.in. `chrome/missionbrowser.yaml`, nowe rekwizyty mapowe) i 169 zaktualizowanymi plikami kampanii, map, grafik UI i lokalizacji oraz zaktualizowano wpis w `mod-repository.json` i `ModManagerLogic`.
 - **Weryfikacja**:
-  - `dotnet build OpenRA.slnx -c Debug -warnaserror` oraz `.\make.cmd check`: 0 błędów i 0 ostrzeżeń.
-  - `.\make.cmd tests`: 512 zaliczonych, 0 niepowodzeń (2 pominięte).
-  - Test na fizycznym telefonie (`99fmkrk7bukvmnqw` / Xiaomi 11T).
+  - `.\make.cmd check` (Release/Debug `-warnaserror`) oraz `.\make.cmd tests`.
+  - `.\make.cmd test` + `--check-yaml` dla `ra`, `cnc`, `d2k`, `ts` i `polanie`.
+  - Podpisany build produkcyjny `.aab` + `.apk` (`versionCode: 14`, `1.0.13`).
 
 ---
 
 ## 2. Publikacja GitHub & Google Play
 
-- **Repozytorium / gałąź:** `https://github.com/nurbsn/OpenRA.Android.git` (`main`), tag `v1.0.11`.
-- **Google Play Console:** `versionCode = 12` (`1.0.11`), ścieżki `internal` i `production`.
+- **Repozytorium / gałąź:** `https://github.com/nurbsn/OpenRA.Android.git` (`main`), tag `v1.0.13` (bez commitowania lokalnych katalogów roboczych `tools/` i `polanie.cmd` oraz ignorowanego `mods/polanie/`).
+- **Google Play Console:** `versionCode = 14` (`1.0.13`), ścieżki `internal` i `production`.

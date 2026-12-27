@@ -299,11 +299,11 @@ def upload_bundle(aab_path=None, track='internal', status='completed', update_li
         release_notes = [
             {
                 'language': 'pl-PL',
-                'text': 'Wersja 1.0.12: nowe zdalne repozytorium modów w aplikacji (C&C Tiberian Dawn, Dune 2000, Polanie, OpenSA, OpenHV, Tiberian Dawn HD, Sole Survivor, OpenDR, RA Classic, Sungrid Protocol i inne) z przyciskiem usuwania, odchudzona paczka startowa tylko z Red Alert, większy zoom kamery, 4 nowe języki (chiński, japoński, turecki, norweski) z obsługą czcionek CJK, pionowe menu szybkich akcji, „Wieści z pola bitwy” z GitHuba oraz poprawki stabilności z OpenRA.'
+                'text': 'Wersja 1.0.13: nowy interaktywny ekran wyboru kampanii i mapy prowincji dla moda Polanie (Powrót Mirka, K. Fornalski, Zjednoczenie Słowian), wsparcie paska zasobów mleka (ResourceBarWidget), odświeżona paczka polanie.oramod w repozytorium modów oraz poprawki stabilności i jakości kodu.'
             },
             {
                 'language': 'en-US',
-                'text': 'Version 1.0.12: built-in remote Mod Repository (Tiberian Dawn, Dune 2000, Polanie, OpenSA, OpenHV, Tiberian Dawn HD, Sole Survivor, OpenDR, RA Classic, Sungrid Protocol & more) with mod Delete button, slimmer Red Alert-only base package, higher max camera zoom, 4 new languages (Chinese, Japanese, Turkish, Norwegian) with CJK font fallback, unified vertical quick action bar, GitHub Battlefield News feed, and OpenRA stability fixes.'
+                'text': 'Version 1.0.13: new interactive campaign & province map selector for the Polanie mod (Powrót Mirka, K. Fornalski, Zjednoczenie Słowian), Polanie milk resource bar support in ResourceBarWidget, updated polanie.oramod package in the remote Mod Repository, and code quality fixes.'
             }
         ]
 
