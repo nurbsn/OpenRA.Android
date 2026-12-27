@@ -24,6 +24,9 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		[FluentReference]
 		const string Quit = "button-quit";
 
+		[FluentReference]
+		const string Back = "button-back";
+
 		readonly ModContent content;
 		bool requiredContentInstalled;
 
@@ -35,6 +38,13 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 			var continueMessage = FluentProvider.GetMessage(Continue);
 			var quitMessage = FluentProvider.GetMessage(Quit);
+			var returnToRaOnAndroid = OperatingSystem.IsAndroid()
+				&& modData.Manifest.Id != "ra-content"
+				&& Game.Mods != null
+				&& Game.Mods.ContainsKey("ra");
+			var cancelMessage = returnToRaOnAndroid && FluentProvider.TryGetMessage(Back, out var backLabel)
+				? backLabel
+				: quitMessage;
 
 			var panel = widget.Get("CONTENT_PROMPT_PANEL");
 			var headerLabel = panel.Get<LabelWidget>("HEADER_LABEL");
@@ -73,12 +83,14 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			};
 
 			var quitButton = panel.Get<ButtonWidget>("QUIT_BUTTON");
-			quitButton.GetText = () => requiredContentInstalled ? continueMessage : quitMessage;
+			quitButton.GetText = () => requiredContentInstalled ? continueMessage : cancelMessage;
 			quitButton.Bounds.Y += headerHeight;
 			quitButton.OnClick = () =>
 			{
 				if (requiredContentInstalled)
 					continueLoading();
+				else if (returnToRaOnAndroid)
+					Game.SwitchMod("ra");
 				else
 					Game.Exit();
 			};

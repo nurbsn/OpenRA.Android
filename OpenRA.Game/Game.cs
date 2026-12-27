@@ -35,7 +35,7 @@ namespace OpenRA
 		const string SavedScreenshot = "notification-saved-screenshot";
 
 		public const int TimestepJankThreshold = 250; // Don't catch up for delays larger than 250ms
-		public const string AndroidVersion = "1.0.13";
+		public const string AndroidVersion = "1.0.14";
 
 		public static InstalledMods Mods { get; private set; }
 		public static ExternalMods ExternalMods { get; private set; }
@@ -574,12 +574,15 @@ namespace OpenRA
 
 			JoinLocal();
 
-			try
+			if (!manifest.Metadata.Hidden)
 			{
-				Settings.Game.LastActiveMod = manifest.Id;
-				Settings.Game.Save();
+				try
+				{
+					Settings.Game.LastActiveMod = manifest.Id;
+					Settings.Game.Save();
+				}
+				catch { }
 			}
-			catch { }
 
 			ModData.LoadScreen.StartGame(args);
 		}
@@ -658,13 +661,31 @@ namespace OpenRA
 			if (Mods.TryGetValue(modId, out var manifest))
 			{
 				Console.WriteLine($"[Game] Switching to mod: {modId}");
-				Settings.Game.LastActiveMod = modId;
-				Settings.Game.Save();
 
 				RunAfterTick(() =>
 				{
 					Ui.CloseWindow();
-					InitializeMod(manifest, new Arguments());
+					try
+					{
+						InitializeMod(manifest, new Arguments());
+					}
+					catch (Exception ex)
+					{
+						Console.WriteLine($"[Game] Failed to switch to mod '{modId}': {ex}");
+						Log.Write("exception", ex);
+
+						if (modId != "ra" && Mods.TryGetValue("ra", out var fallback))
+						{
+							try
+							{
+								Settings.Game.LastActiveMod = "ra";
+								Settings.Game.Save();
+							}
+							catch { }
+
+							InitializeMod(fallback, new Arguments());
+						}
+					}
 				});
 			}
 			else

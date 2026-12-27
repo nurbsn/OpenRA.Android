@@ -231,6 +231,7 @@ namespace OpenRA.Android
 					"Game.IntroductionPromptVersion=2"
 				};
 
+				Log.AddChannel("exception", "exception.log");
 				Game.InitializeAndRun(args);
 			}
 			catch (Exception ex)
@@ -239,6 +240,18 @@ namespace OpenRA.Android
 				try
 				{
 					OpenRA.Log.Write("exception", $"Unhandled exception on Android: {ex}");
+				}
+				catch
+				{
+				}
+
+				try
+				{
+					if (OpenRA.Game.Settings?.Game != null && OpenRA.Game.Settings.Game.LastActiveMod != "ra")
+					{
+						OpenRA.Game.Settings.Game.LastActiveMod = "ra";
+						OpenRA.Game.Settings.Game.Save();
+					}
 				}
 				catch
 				{

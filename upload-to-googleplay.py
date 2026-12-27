@@ -299,11 +299,11 @@ def upload_bundle(aab_path=None, track='internal', status='completed', update_li
         release_notes = [
             {
                 'language': 'pl-PL',
-                'text': 'Wersja 1.0.13: nowy interaktywny ekran wyboru kampanii i mapy prowincji dla moda Polanie (Powrót Mirka, K. Fornalski, Zjednoczenie Słowian), wsparcie paska zasobów mleka (ResourceBarWidget), odświeżona paczka polanie.oramod w repozytorium modów oraz poprawki stabilności i jakości kodu.'
+                'text': 'Wersja 1.0.14: naprawiono wyświetlanie „Wieści z pola bitwy” (format daty news.yaml), naprawiono uruchamianie modów Tiberian Dawn HD (tdhd), Sole Survivor (ss) oraz Polanie, dodano moda Tiberian Sun (ts) do repozytorium modów, usunięto niedziałające linki 404, dodano przycisk Wstecz na ekranach pobierania zasobów oraz bezpieczny powrót do Red Alert w razie błędu moda.'
             },
             {
                 'language': 'en-US',
-                'text': 'Version 1.0.13: new interactive campaign & province map selector for the Polanie mod (Powrót Mirka, K. Fornalski, Zjednoczenie Słowian), Polanie milk resource bar support in ResourceBarWidget, updated polanie.oramod package in the remote Mod Repository, and code quality fixes.'
+                'text': 'Version 1.0.14: fixed Battlefield News feed parsing (news.yaml date format), fixed Tiberian Dawn HD (tdhd), Sole Survivor (ss), and Polanie mod startup on Android, added Tiberian Sun (ts) to the remote Mod Repository, removed broken 404 links, added Back navigation on mod content screens, and added crash-safe fallback to Red Alert on mod load errors.'
             }
         ]
 

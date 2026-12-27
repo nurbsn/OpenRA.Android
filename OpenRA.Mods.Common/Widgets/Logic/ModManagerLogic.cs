@@ -593,11 +593,19 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			},
 			new()
 			{
+				Id = "ts",
+				Name = "Command & Conquer: Tiberian Sun",
+				Version = "bleed-20261017",
+				Description = "Tiberian Sun RTS with voxel units and vertical mobile controls",
+				Url = "https://github.com/nurbsn/OpenRA.Android/releases/download/v1.0.14/ts.oramod"
+			},
+			new()
+			{
 				Id = "polanie",
 				Name = "Polanie (1996 / Słowianie RTS)",
-				Version = "20261227",
+				Version = "20261227-r2",
 				Description = "Classic Polish Slavic RTS with interactive campaign map & 3 campaigns recreated on OpenRA",
-				Url = "https://github.com/nurbsn/OpenRA.Android/releases/download/v1.0.13/polanie.oramod"
+				Url = "https://github.com/nurbsn/OpenRA.Android/releases/download/v1.0.14/polanie.oramod"
 			},
 			new()
 			{
@@ -619,17 +627,17 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			{
 				Id = "tdhd",
 				Name = "Command & Conquer: Tiberian Dawn HD",
-				Version = "20261026",
-				Description = "Tiberian Dawn using C&C Remastered HD assets (requires Remastered content)",
-				Url = "https://github.com/nurbsn/OpenRA.Android/releases/download/v1.0.12/tdhd.oramod"
+				Version = "20261227",
+				Description = "Tiberian Dawn HD with C&C Freeware quick-download & Remastered support",
+				Url = "https://github.com/nurbsn/OpenRA.Android/releases/download/v1.0.14/tdhd.oramod"
 			},
 			new()
 			{
 				Id = "ss",
 				Name = "Command & Conquer: Sole Survivor",
-				Version = "20261026",
+				Version = "20261227",
 				Description = "Classic hero-unit arena RTS mod adapted for nOpenRA",
-				Url = "https://github.com/nurbsn/OpenRA.Android/releases/download/v1.0.12/ss.oramod"
+				Url = "https://github.com/nurbsn/OpenRA.Android/releases/download/v1.0.14/ss.oramod"
 			},
 			new()
 			{
@@ -654,30 +662,6 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				Version = "20261026",
 				Description = "Solarpunk Red Alert total conversion using bundled RA assets",
 				Url = "https://github.com/nurbsn/OpenRA.Android/releases/download/v1.0.12/sungrid.oramod"
-			},
-			new()
-			{
-				Id = "ca",
-				Name = "Combined Arms",
-				Version = "latest",
-				Description = "Red Alert + Tiberian Dawn + Tiberian Sun crossover RTS mod",
-				Url = "https://github.com/MustaSpike/OpenRA-Combined-Arms/releases/latest/download/Combined-Arms.zip"
-			},
-			new()
-			{
-				Id = "rv",
-				Name = "Romanov's Vengeance",
-				Version = "latest",
-				Description = "Red Alert 2 / Yuri's Revenge recreation on the OpenRA engine",
-				Url = "https://github.com/RA2-In-OpenRA/Romanovs-Vengeance/releases/latest/download/rv.oramod"
-			},
-			new()
-			{
-				Id = "sp",
-				Name = "Shattered Paradise",
-				Version = "latest",
-				Description = "Expanded Tiberian Sun mod with 5 playable factions",
-				Url = "https://github.com/Shattered-Paradise/Shattered-Paradise/releases/latest/download/sp.oramod"
 			}
 		];
 

@@ -92,7 +92,9 @@ namespace OpenRA
 
 		static void WriteValue(ChannelData item)
 		{
-			var channel = GetChannel(item.Channel);
+			if (!Channels.TryGetValue(item.Channel, out var channel))
+				return;
+
 			var writer = channel.Writer;
 			if (writer == null)
 				return;
@@ -115,14 +117,6 @@ namespace OpenRA
 				yield return Path.Combine(path, i > 0 ? $"{baseFilename}.{i}" : baseFilename);
 
 			throw new ApplicationException($"Error creating log file \"{baseFilename}\"");
-		}
-
-		static ChannelInfo GetChannel(string channelName)
-		{
-			if (!Channels.TryGetValue(channelName, out var info))
-				throw new ArgumentException("Tried logging to non-existent channel " + channelName, nameof(channelName));
-
-			return info;
 		}
 
 		public static void AddChannel(string channelName, string baseFilename, bool isTimestamped = false)

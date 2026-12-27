@@ -41,14 +41,20 @@ namespace OpenRA
 			if (mods != null && mods.TryGetValue(manifest.Id, out var mod) && mod.Package != null)
 				modDir = mod.Package.Name;
 
+			var siblingModDirs = mods?.Values
+				.Select(m => m.Package?.Name)
+				.Where(d => !string.IsNullOrEmpty(d))
+				.Distinct()
+				.ToArray() ?? [];
+
 			foreach (var filename in manifest.Assemblies)
-				LoadAssembly(assemblyList, Path.Combine(Platform.BinDir, filename), modDir);
+				LoadAssembly(assemblyList, Path.Combine(Platform.BinDir, filename), modDir, siblingModDirs);
 
 			AppDomain.CurrentDomain.AssemblyResolve += ResolveAssembly;
 			assemblies = assemblyList.SelectMany(asm => asm.GetNamespaces().Select(ns => (asm, ns))).ToArray();
 		}
 
-		static void LoadAssembly(List<Assembly> assemblyList, string resolvedPath, string modDir)
+		static void LoadAssembly(List<Assembly> assemblyList, string resolvedPath, string modDir, string[] siblingModDirs)
 		{
 			if (OperatingSystem.IsAndroid())
 			{
@@ -78,6 +84,14 @@ namespace OpenRA
 				resolvedPath = Path.Combine(Platform.EngineDir, fileName);
 			else if (!File.Exists(resolvedPath) && !string.IsNullOrEmpty(modDir) && File.Exists(Path.Combine(modDir, fileName)))
 				resolvedPath = Path.Combine(modDir, fileName);
+			else if (!File.Exists(resolvedPath))
+			{
+				var siblingMatch = siblingModDirs
+					.Select(dir => Path.Combine(dir, fileName))
+					.FirstOrDefault(File.Exists);
+				if (siblingMatch != null)
+					resolvedPath = siblingMatch;
+			}
 
 			// .NET doesn't provide any way of querying the metadata of an assembly without either:
 			//   (a) loading duplicate data into the application domain, breaking the world.

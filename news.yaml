@@ -1,12 +1,16 @@
-2026-12-27 01:00:00:
-	Title: nOpenRA v1.0.13 - Polanie Campaigns & Interactive Map
+2026-12-27 11-30-00:
+	Title: nOpenRA v1.0.14 - Mod & News Fixes
+	Author: nOpenRA Team
+	Content: Mod stability & news fix update!\n\n- Fixed Battlefield News date formatting so all updates display properly\n- Fixed Tiberian Dawn HD (tdhd), Sole Survivor (ss), and Polanie mod startup on Android\n- Added Tiberian Sun (ts) to the remote Mod Repository & removed broken links\n- Added automatic crash-safe fallback back to Red Alert if a mod fails to load\n
+2026-12-27 01-00-00:
+	Title: nOpenRA v1.0.13 - Polanie Campaigns
 	Author: nOpenRA Team
 	Content: Polanie mod update in v1.0.13!\n\n- Added interactive campaign province map & mission browser (Powrót Mirka, K. Fornalski, Zjednoczenie Słowian)\n- Added milk resource bar support in ResourceBarWidget\n- Published refreshed polanie.oramod package in Mod Manager -> Download Mods\n
-2026-12-26 21:00:00:
+2026-12-26 21-00-00:
 	Title: nOpenRA - Mod Repository, OpenSA & OpenHV
 	Author: nOpenRA Team
 	Content: Welcome to nOpenRA!\n\n- Built-in remote Mod Repository (Mods -> Download Mods)\n- Added support for OpenSA and OpenHV (with Mods button & vertical touch Command Bar)\n- Added Delete button for installed mods in Mod Manager\n- Added Turkish, Chinese, Japanese and Norwegian languages with CJK font fallback\n- Increased maximum camera zoom\n- Applied latest upstream OpenRA stability fixes\n
-2026-11-13 22:00:00:
+2026-11-13 22-00-00:
 	Title: nOpenRA v1.0.11 - Building Placement & Touch Controls
 	Author: nOpenRA Team
 	Content: - Added confirm button and kept queue panel visible during building placement\n- Unified settings and vertical production queue controls across mods\n- Stabilized touch selection and clean shutdown on Android\n
